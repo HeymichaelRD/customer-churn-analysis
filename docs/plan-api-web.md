@@ -77,12 +77,12 @@ El diseño sale del prototipo que preparó Michael: estilo Apple, con modo claro
 |---|---|---|
 | `GET /health` | Dice si la API está encendida y qué modelo usa | ✅ 0 |
 | `POST /predict` | Devuelve la probabilidad de baja, el nivel de riesgo (`low`, `medium` o `high`) y la versión del modelo. En la fase 3 agrega el segmento del cliente (`segment`) | ✅ 1 |
-| `GET /samples` y `GET /samples/random` | Devuelven clientes reales de ejemplo, con lo que pasó de verdad (`actual_churn`) | 2 |
-| `POST /recommendations` | Devuelve las acciones que más bajan el riesgo de un cliente | 2 |
-| `GET /insights` | Devuelve las cifras y los grupos para los gráficos de la página de Hallazgos | 2 |
-| `GET /segments` | Devuelve los segmentos de K-Means: nombre, descripción, cuántos clientes tiene y su tasa de abandono | 3 |
-| `GET /model-info` | Devuelve el algoritmo, la fecha de entrenamiento y las métricas de los dos modelos | 3 |
-| `POST /predict/batch` | Predice todos los clientes de un CSV (hasta 5 MB) | 3 |
+| `GET /samples` y `GET /samples/random` | Devuelven clientes reales de ejemplo, con lo que pasó de verdad (`actual_churn`) | ✅ 2 |
+| `POST /recommendations` | Devuelve las acciones que más bajan el riesgo de un cliente | ✅ 2 |
+| `GET /insights` | Devuelve las cifras y los grupos para los gráficos de la página de Hallazgos | ✅ 2 |
+| `GET /segments` | Devuelve los segmentos de K-Means: nombre, descripción, cuántos clientes tiene y su tasa de abandono | ✅ 3 |
+| `GET /model-info` | Devuelve el algoritmo, las métricas y qué pesa más en el riesgo | ✅ 3 |
+| `POST /predict/batch` | Predice todos los clientes de un CSV (hasta 5 MB) | ✅ 3 |
 
 Los detalles de `/health` y `/predict` (campos, respuestas y errores) están en el README, en [Contratos entre equipos](../README.md#-contratos-entre-equipos). Las demás rutas se documentan ahí cuando se construyan. Cómo funciona `/predict` por dentro está explicado en [api-fase1.md](api-fase1.md).
 
@@ -91,8 +91,8 @@ Los detalles de `/health` y `/predict` (campos, respuestas y errores) están en 
 | Archivo | Para qué sirve |
 |---|---|
 | `app.py` | Define las rutas. Solo recibe la petición, llama al archivo que hace el trabajo y responde. Ya existe, con `/health` y `/predict` |
-| `schema.py` | Revisa que lleguen bien los 19 campos del cliente. También aplica las reglas de coherencia: si no tiene teléfono, no puede tener líneas múltiples; si no tiene internet, no puede tener servicios de internet; y debe tener al menos teléfono o internet |
-| `model_service.py` | Carga el modelo de churn indicado en `MODEL_PATH` (archivo `.env`) y, en la fase 3, también el de segmentación. Si no existen, usa modelos de prueba. También define los niveles de riesgo |
+| `schema.py` | Revisa que lleguen bien los 12 campos del cliente. También aplica la regla de coherencia: sin internet, los dos conteos de servicios son 0 |
+| `model_service.py` | Carga el modelo de churn indicado en `MODEL_PATH` (archivo `.env`) y el de segmentación. Si no existen, usa un modelo de prueba. También define los niveles de riesgo y arma `/model-info` |
 | `recommendations.py` | Guarda la lista de acciones de retención y calcula cuáles ayudan más |
 | `data_service.py` | Calcula las cifras de Hallazgos y elige los clientes de ejemplo. Lee `data/processed/`, o `data/raw/` mientras no exista. En la fase 3, también lee `models/segments_info.json` para `/segments` |
 | `batch.py` | Lee el CSV, revisa cada fila y resume los resultados. Las filas con error se informan, pero no detienen el resto |
@@ -112,8 +112,8 @@ Cada fase termina con un **Pull Request de `api-web` a `main`**, que revisa Mich
 |---|---|---|---|
 | **0. Preparación** | La base de la API (`/health`) y de las 5 páginas, los archivos compartidos y el contrato v1 | Días 1 y 2 | ✅ Hecha |
 | **1. Primera versión completa** | `schema.py`, `POST /predict` con el modelo de prueba y sus pruebas. `predict.html` con el formulario, el resultado, el ingreso en riesgo y los errores | Semana 1 | ✅ La API (PR #5) y `predict.html`, con el nuevo diseño |
-| **2. Lo que la hace destacar** | Clientes de ejemplo, recomendaciones y simulador, Hallazgos, Inicio y Sobre el proyecto | Semana 2 | ⏳ |
-| **3. Modelos reales, segmentos y lotes** | Los dos modelos del equipo de Modelos (segmentación y churn). Los segmentos en Predecir, Hallazgos y Por lotes, con `/segments` y el campo `segment` de `/predict`. También `/model-info`, `POST /predict/batch` y `batch.html` | Semana 3 | ⏳ |
+| **2. Lo que la hace destacar** | Clientes de ejemplo, recomendaciones y simulador, Hallazgos, Inicio y Sobre el proyecto | Semana 2 | ✅ `/samples`, `/recommendations`, `/insights` y las páginas Inicio, Predecir y Hallazgos |
+| **3. Modelos reales, segmentos y lotes** | Los dos modelos del equipo de Modelos (segmentación y churn). Los segmentos en Predecir, Hallazgos y Por lotes, con `/segments` y el campo `segment` de `/predict`. También `/model-info`, `POST /predict/batch` y `batch.html` | Semana 3 | ✅ La regresión logística y el K-Means, `/segments`, `/model-info`, `POST /predict/batch`, Por lotes y Sobre el proyecto |
 | **4. Pulido y demo** | Revisar la vista en celular, la accesibilidad y los textos. Completar el README y preparar el guion de la demo. Publicar en internet es opcional | Semana 4 | ⏳ |
 
 **Guion de la demo (3 minutos):** Inicio → un cliente de alto riesgo, su segmento y su recomendación → el simulador → Hallazgos y los segmentos → predicción por lotes con el dataset completo → Sobre el proyecto.

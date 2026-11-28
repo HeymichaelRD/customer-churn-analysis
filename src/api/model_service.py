@@ -128,8 +128,8 @@ def _train_demo_model():
     return Pipeline([("preprocess", preprocess), ("model", LogisticRegression(max_iter=1000))]).fit(X, y)
 
 
-def _read_threshold(info_path):
-    """Umbral de churn_model_info.json. Revisa que el modelo use los 12 campos del contrato."""
+def _read_model_info(info_path):
+    """(umbral, info) de churn_model_info.json. Revisa que el modelo use los 12 campos del contrato."""
     info = _read_json(info_path, "la información del modelo de churn")
 
     threshold = info.get("threshold")
@@ -139,11 +139,11 @@ def _read_threshold(info_path):
     columns = info.get("input_columns")
     if columns is not None and list(columns) != FIELD_NAMES:
         raise ModelError(f"{info_path.name} indica otras columnas de entrada que las del contrato")
-    return float(threshold)
+    return float(threshold), info
 
 
 def _load_churn_model():
-    """Devuelve (modelo, versión, umbral)."""
+    """Devuelve (modelo, versión, umbral, info del JSON o None con el modelo de prueba)."""
     path = _env_path("MODEL_PATH")
     if path is None:
         problem = "MODEL_PATH no está definida"
@@ -154,14 +154,14 @@ def _load_churn_model():
         if not hasattr(model, "predict_proba"):
             raise ModelError(f"El modelo {path.name} no tiene predict_proba")
         _check_columns(model, path)
-        threshold = _read_threshold(_env_path("MODEL_INFO_PATH", DEFAULT_MODEL_INFO))
+        threshold, info = _read_model_info(_env_path("MODEL_INFO_PATH", DEFAULT_MODEL_INFO))
         log.info("Modelo de churn cargado: %s (umbral %.3f)", path, threshold)
-        return model, path.stem, threshold
+        return model, path.stem, threshold, info
 
     if _env_flag("REQUIRE_MODEL"):
         raise ModelError(problem)
     log.warning("%s: se usa el modelo de PRUEBA", problem)
-    return _train_demo_model(), DEMO_VERSION, DEMO_THRESHOLD
+    return _train_demo_model(), DEMO_VERSION, DEMO_THRESHOLD, None
 
 
 # --- Segmentación (K-Means) -----------------------------------------------
@@ -191,13 +191,13 @@ def _segment_columns(info, model, path):
 
 
 def _load_segments():
-    """Devuelve (modelo, {id: segmento}, columnas) o (None, {}, []) si no hay modelo de segmentación."""
+    """Devuelve (modelo, {id: segmento}, columnas, info) o (None, {}, [], None) sin modelo de segmentación."""
     path = _env_path("SEGMENTS_MODEL_PATH", DEFAULT_SEGMENTS_MODEL)
     if not path.exists():
         if _env_flag("REQUIRE_MODEL"):
             raise ModelError(f"No se encontró el modelo de segmentación: {path}")
         log.warning("No se encontró el modelo de segmentación (%s): el segmento será null", path)
-        return None, {}, []
+        return None, {}, [], None
 
     model = _load_joblib(path)
     info = _read_json(_env_path("SEGMENTS_INFO_PATH", DEFAULT_SEGMENTS_INFO), "la información de los segmentos")
@@ -217,7 +217,7 @@ def _load_segments():
             f"(IDs 0 a {k - 1}) y el JSON trae los IDs {sorted(segments)}"
         )
     log.info("Modelo de segmentación cargado: %s (%d segmentos, columnas %s)", path, len(segments), columns)
-    return model, segments, columns
+    return model, segments, columns, info
 
 
 # --- Carga única ----------------------------------------------------------
@@ -234,15 +234,17 @@ def load_models():
     if _loaded is None:
         with _lock:
             if _loaded is None:
-                model, version, threshold = _load_churn_model()
-                segments_model, segments, segment_columns = _load_segments()
+                model, version, threshold, model_info = _load_churn_model()
+                segments_model, segments, segment_columns, segments_info = _load_segments()
                 _loaded = {
                     "model": model,
                     "version": version,
                     "threshold": threshold,
+                    "model_info": model_info,
                     "segments_model": segments_model,
                     "segments": segments,
                     "segment_columns": segment_columns,
+                    "segments_info": segments_info,
                 }
     return _loaded
 
@@ -256,6 +258,112 @@ def reset():
 
 def model_version():
     return load_models()["version"]
+
+
+def segments_info():
+    """El contenido de segments_info.json, o None si no hay modelo de segmentación."""
+    return load_models()["segments_info"]
+
+
+# --- GET /model-info --------------------------------------------------------
+
+# Textos de las variables que salen del one-hot del modelo ("cat__Contract_Two year").
+FEATURE_LABELS = {
+    "tenure": "Antigüedad (más meses)",
+    "MonthlyCharges": "Cargo mensual (más alto)",
+    "SecuritySupportCount": "Servicios de seguridad y soporte (más)",
+    "StreamingServicesCount": "Servicios de streaming (más)",
+    "SeniorCitizen": "Adulto mayor",
+    "gender_Female": "Género: femenino",
+    "gender_Male": "Género: masculino",
+    "Partner_Yes": "Tiene pareja",
+    "Partner_No": "No tiene pareja",
+    "Dependents_Yes": "Tiene dependientes",
+    "Dependents_No": "No tiene dependientes",
+    "InternetService_DSL": "Internet DSL",
+    "InternetService_Fiber optic": "Internet por fibra óptica",
+    "InternetService_No": "Sin internet",
+    "Contract_Month-to-month": "Contrato mes a mes",
+    "Contract_One year": "Contrato de un año",
+    "Contract_Two year": "Contrato de dos años",
+    "PaperlessBilling_Yes": "Factura electrónica",
+    "PaperlessBilling_No": "Factura en papel",
+    "PaymentMethod_Electronic check": "Pago con cheque electrónico",
+    "PaymentMethod_Mailed check": "Pago con cheque por correo",
+    "PaymentMethod_Bank transfer (automatic)": "Pago por transferencia automática",
+    "PaymentMethod_Credit card (automatic)": "Pago con tarjeta automática",
+}
+
+
+def _feature_weights(model, top=8):
+    """Los coeficientes de la regresión logística que más suben o bajan el riesgo.
+
+    Se usan los coeficientes sobre los datos escalados y en one-hot: indican hacia dónde empuja
+    cada dato, no cuánto cambia la probabilidad. Devuelve [] si el modelo no es lineal.
+    """
+    if not hasattr(model, "steps"):
+        return []
+    estimator = model.steps[-1][1]
+    coefficients = getattr(estimator, "coef_", None)
+    if coefficients is None:
+        return []
+    try:
+        names = model[:-1].get_feature_names_out()
+    except (AttributeError, ValueError):
+        return []
+    weights = []
+    for name, weight in zip(names, coefficients[0]):
+        feature = name.split("__", 1)[-1]
+        if feature.startswith("SeniorCitizen"):
+            feature = "SeniorCitizen"
+            if name.endswith("_0"):
+                continue  # el 0 es el caso contrario del 1
+        weights.append({"feature": feature, "label": FEATURE_LABELS.get(feature, feature), "weight": round(float(weight), 3)})
+    weights.sort(key=lambda w: abs(w["weight"]), reverse=True)
+    return weights[:top]
+
+
+def describe_models():
+    """Lo que muestra "Sobre el proyecto": algoritmo, métricas y qué pesa más en el riesgo."""
+    state = load_models()
+    info = state["model_info"] or {}
+    matrix = info.get("test_confusion_matrix_labels_0_1")
+    test = info.get("test_metrics", {})
+    metrics = {
+        "precision": test.get("precision_yes"),
+        "recall": test.get("recall_yes"),
+        "f1": test.get("f1_yes"),
+    }
+    sizes = {}
+    if matrix:
+        (tn, fp), (fn, tp) = matrix
+        total = tn + fp + fn + tp
+        metrics["accuracy"] = round((tn + tp) / total, 4)
+        sizes = {"test_customers": total, "confusion_matrix": matrix}
+
+    segments = state["segments_info"] or {}
+    return {
+        "churn": {
+            "version": state["version"],
+            "demo": state["version"] == DEMO_VERSION,
+            "algorithm": info.get("model", "Regresión logística (modelo de prueba)"),
+            "variant": info.get("variant"),
+            "selection_reason": info.get("selection_reason"),
+            "threshold": state["threshold"],
+            "input_columns": FIELD_NAMES,
+            "metrics": {k: v for k, v in metrics.items() if v is not None},
+            "repeated_holdout": info.get("repeated_holdout_mean"),
+            **sizes,
+            "weights": _feature_weights(state["model"]),
+        },
+        "segmentation": {
+            "available": state["segments_model"] is not None,
+            "algorithm": segments.get("algorithm"),
+            "k": segments.get("k"),
+            "columns": segments.get("columns"),
+        },
+        "risk_levels": {"medium_from": MEDIUM_FROM, "high_from": HIGH_FROM},
+    }
 
 
 def risk_level(probability):
