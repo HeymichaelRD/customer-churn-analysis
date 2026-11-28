@@ -77,24 +77,27 @@ export const getHealth = () => request("/health", { timeoutMs: 5000 });
  */
 export const predict = (customer, { signal } = {}) => request("/predict", { method: "POST", body: customer, signal });
 
-// --- Fase 2 (todavía no existen en la API) -----------------------------
+// --- Fase 2 ------------------------------------------------------------
 
-/** POST /recommendations → { probability, actions: [...] } */
+/** POST /recommendations → { probability, risk_level, actions: [...] } (recibe lo mismo que /predict) */
 export const getRecommendations = (customer) =>
   request("/recommendations", { method: "POST", body: customer });
 
-/** GET /samples → clientes reales de ejemplo */
+/** GET /samples → { samples: [{ id, kind, label, customer, actual_churn }] } */
 export const getSamples = () => request("/samples");
 
 /** GET /samples/random → un cliente real al azar */
 export const getRandomSample = () => request("/samples/random");
 
-/** GET /insights → KPIs y churn por segmento */
+/** GET /insights → { kpis, riskiest_group, dimensions, builder, top_risk } */
 export const getInsights = () => request("/insights");
 
-// --- Fase 3 (todavía no existen en la API) -----------------------------
+// --- Fase 3 ------------------------------------------------------------
 
-/** GET /model-info → algoritmo y métricas del modelo */
+/** GET /segments → { algorithm, k, columns, segments: [...] } */
+export const getSegments = () => request("/segments");
+
+/** GET /model-info → { churn, segmentation, risk_levels } */
 export const getModelInfo = () => request("/model-info");
 
 /** POST /predict/batch → el archivo CSV va en el campo "file" */
@@ -103,3 +106,7 @@ export function predictBatch(file) {
   formData.append("file", file);
   return request("/predict/batch", { method: "POST", body: formData, timeoutMs: 120000 });
 }
+
+/** POST /predict/batch?source=dataset → predice los 7,043 clientes del dataset */
+export const predictDataset = () =>
+  request("/predict/batch?source=dataset", { method: "POST", timeoutMs: 120000 });
