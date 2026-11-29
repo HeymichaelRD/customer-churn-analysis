@@ -15,6 +15,7 @@ from werkzeug.exceptions import HTTPException
 
 import batch
 import data_service
+import model_effects
 import model_service
 import recommendations
 from schema import ValidationError, validate_customer
@@ -29,7 +30,7 @@ HTTP_ERROR_MESSAGES = {
     400: "La petición no es válida",
     404: "Esa ruta no existe en la API",
     405: "Esa ruta no acepta este método (GET/POST)",
-    413: "El archivo es demasiado grande",
+    413: "El archivo es demasiado grande (máximo 5 MB)",
     500: "Error interno de la API",
 }
 
@@ -99,7 +100,9 @@ def segments():
 @app.get("/model-info")
 def model_info():
     """Algoritmo, métricas y qué pesa más en el riesgo."""
-    return jsonify(model_service.describe_models())
+    info = model_service.describe_models()
+    info["churn"]["effects"] = model_effects.effects()
+    return jsonify(info)
 
 
 @app.post("/predict/batch")
@@ -111,6 +114,8 @@ def predict_batch():
         upload = request.files.get("file")
         if upload is None:
             return jsonify(error="Falta el archivo CSV (campo file)", field=None), 400
+        if upload.filename and not upload.filename.lower().endswith(".csv"):
+            return jsonify(error="El archivo debe ser un CSV (.csv)", field="file"), 400
         data, source = upload.read(), upload.filename or "archivo.csv"
     return jsonify(batch.predict_csv(data, source))
 

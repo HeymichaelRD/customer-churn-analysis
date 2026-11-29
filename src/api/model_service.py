@@ -267,64 +267,8 @@ def segments_info():
 
 # --- GET /model-info --------------------------------------------------------
 
-# Textos de las variables que salen del one-hot del modelo ("cat__Contract_Two year").
-FEATURE_LABELS = {
-    "tenure": "Antigüedad (más meses)",
-    "MonthlyCharges": "Cargo mensual (más alto)",
-    "SecuritySupportCount": "Servicios de seguridad y soporte (más)",
-    "StreamingServicesCount": "Servicios de streaming (más)",
-    "SeniorCitizen": "Adulto mayor",
-    "gender_Female": "Género: femenino",
-    "gender_Male": "Género: masculino",
-    "Partner_Yes": "Tiene pareja",
-    "Partner_No": "No tiene pareja",
-    "Dependents_Yes": "Tiene dependientes",
-    "Dependents_No": "No tiene dependientes",
-    "InternetService_DSL": "Internet DSL",
-    "InternetService_Fiber optic": "Internet por fibra óptica",
-    "InternetService_No": "Sin internet",
-    "Contract_Month-to-month": "Contrato mes a mes",
-    "Contract_One year": "Contrato de un año",
-    "Contract_Two year": "Contrato de dos años",
-    "PaperlessBilling_Yes": "Factura electrónica",
-    "PaperlessBilling_No": "Factura en papel",
-    "PaymentMethod_Electronic check": "Pago con cheque electrónico",
-    "PaymentMethod_Mailed check": "Pago con cheque por correo",
-    "PaymentMethod_Bank transfer (automatic)": "Pago por transferencia automática",
-    "PaymentMethod_Credit card (automatic)": "Pago con tarjeta automática",
-}
-
-
-def _feature_weights(model, top=8):
-    """Los coeficientes de la regresión logística que más suben o bajan el riesgo.
-
-    Se usan los coeficientes sobre los datos escalados y en one-hot: indican hacia dónde empuja
-    cada dato, no cuánto cambia la probabilidad. Devuelve [] si el modelo no es lineal.
-    """
-    if not hasattr(model, "steps"):
-        return []
-    estimator = model.steps[-1][1]
-    coefficients = getattr(estimator, "coef_", None)
-    if coefficients is None:
-        return []
-    try:
-        names = model[:-1].get_feature_names_out()
-    except (AttributeError, ValueError):
-        return []
-    weights = []
-    for name, weight in zip(names, coefficients[0]):
-        feature = name.split("__", 1)[-1]
-        if feature.startswith("SeniorCitizen"):
-            feature = "SeniorCitizen"
-            if name.endswith("_0"):
-                continue  # el 0 es el caso contrario del 1
-        weights.append({"feature": feature, "label": FEATURE_LABELS.get(feature, feature), "weight": round(float(weight), 3)})
-    weights.sort(key=lambda w: abs(w["weight"]), reverse=True)
-    return weights[:top]
-
-
 def describe_models():
-    """Lo que muestra "Sobre el proyecto": algoritmo, métricas y qué pesa más en el riesgo."""
+    """Lo que muestra "Sobre el proyecto": algoritmo, métricas, umbral y segmentación."""
     state = load_models()
     info = state["model_info"] or {}
     matrix = info.get("test_confusion_matrix_labels_0_1")
@@ -354,7 +298,7 @@ def describe_models():
             "metrics": {k: v for k, v in metrics.items() if v is not None},
             "repeated_holdout": info.get("repeated_holdout_mean"),
             **sizes,
-            "weights": _feature_weights(state["model"]),
+            # "effects" (qué pesa más en el riesgo) lo agrega app.py con model_effects.py.
         },
         "segmentation": {
             "available": state["segments_model"] is not None,

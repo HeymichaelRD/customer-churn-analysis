@@ -34,10 +34,12 @@ class BatchError(Exception):
 def _read_csv(data):
     if not data:
         raise BatchError("El archivo está vacío")
+    # utf-8-sig quita la marca (BOM) que agrega Excel. Si no es UTF-8, se lee como latin-1:
+    # así lo guarda Excel en español con "CSV (delimitado por comas)".
     try:
         text = data.decode("utf-8-sig")
-    except UnicodeDecodeError as error:
-        raise BatchError("El archivo debe ser un CSV en UTF-8") from error
+    except UnicodeDecodeError:
+        text = data.decode("latin-1")
     try:
         df = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False, skipinitialspace=True)
     except (pd.errors.ParserError, pd.errors.EmptyDataError) as error:
@@ -87,8 +89,8 @@ def _convert(field, text):
 
 
 def _actual(value):
-    value = value.strip()
-    return {"Yes": True, "No": False}.get(value)
+    """Lo que pasó de verdad (columna Churn): Yes/No, sin importar mayúsculas, o 1/0."""
+    return {"yes": True, "1": True, "no": False, "0": False}.get(str(value).strip().lower())
 
 
 def predict_csv(data, source):

@@ -6,6 +6,7 @@ import io
 import pytest
 
 import data_service
+import model_effects
 import model_service
 from conftest import VALID_CUSTOMER, customer
 
@@ -110,13 +111,19 @@ def test_model_info_with_the_real_model(client, monkeypatch):
     assert churn["threshold"] == 0.325
     assert churn["test_customers"] == 1409
     assert churn["metrics"]["accuracy"] == 0.7473
-    assert len(churn["weights"]) == 8
+    # Qué pesa más: en puntos de probabilidad, ordenado de mayor a menor efecto.
+    by_label = {e["label"]: e["delta"] for e in churn["effects"]}
+    assert by_label["Contrato de dos años en vez de mes a mes"] < -0.1
+    assert by_label["Fibra óptica en vez de DSL"] > 0.1
+    assert by_label["12 meses más como cliente"] < 0
+    sizes = [abs(e["delta"]) for e in churn["effects"]]
+    assert sizes == sorted(sizes, reverse=True)
 
 
 def test_model_info_with_the_demo_model(client):
     churn = client.get("/model-info").get_json()["churn"]
     assert churn["demo"] is True
-    assert churn["weights"]
+    assert len(churn["effects"]) == len(model_effects.EFFECTS)
 
 
 # --- /recommendations -----------------------------------------------------
@@ -222,3 +229,42 @@ def test_batch_with_the_whole_dataset(client):
     assert body["summary"]["rows"] == body["summary"]["predicted"] == 7043
     assert sum(body["summary"]["by_risk"].values()) == 7043
     assert body["summary"]["accuracy"] is not None
+
+
+# --- CSV de Excel y otros detalles de /predict/batch ------------------------
+
+
+def _row(customer_id="X-1", churn="Yes"):
+    """Una fila de CSV_HEADER con el cliente válido."""
+    return ",".join([customer_id, *(str(v) for v in VALID_CUSTOMER.values()), churn]) + "\n"
+
+
+def test_batch_reads_csv_saved_by_excel_in_spanish(client):
+    # Excel en español guarda "CSV (delimitado por comas)" en latin-1, no en UTF-8.
+    # La ñ en latin-1 no es UTF-8 válido: antes este archivo se rechazaba.
+    text = CSV_HEADER + _row(customer_id="PEÑA-01")
+    response = client.post(
+        "/predict/batch",
+        data={"file": (io.BytesIO(text.encode("latin-1")), "clientes.csv")},
+        content_type="multipart/form-data",
+    )
+    assert response.status_code == 200
+    assert response.get_json()["results"][0]["id"] == "PEÑA-01"
+
+
+@pytest.mark.parametrize("value, expected", [("yes", True), ("1", True), ("NO", False), ("0", False), ("", None)])
+def test_batch_reads_churn_in_several_formats(client, value, expected):
+    result = upload(client, CSV_HEADER + _row(churn=value)).get_json()["results"][0]
+    assert result["actual_churn"] is expected
+
+
+def test_batch_rejects_files_that_are_not_csv(client):
+    response = upload(client, CSV_HEADER + _row(), name="clientes.xlsx")
+    assert response.status_code == 400
+    assert response.get_json()["field"] == "file"
+
+
+def test_batch_too_big_says_the_limit(client):
+    response = upload(client, "x" * (5 * 1024 * 1024 + 1))
+    assert response.status_code == 413
+    assert "5 MB" in response.get_json()["error"]

@@ -1,7 +1,7 @@
 // =====================================================================
 //  Página Sobre el proyecto: el modelo que usa la API (GET /model-info).
 //  - Panel 1: el algoritmo y sus métricas, explicadas en palabras.
-//  - Panel 2: qué datos del cliente pesan más en el riesgo.
+//  - Panel 2: qué datos del cliente pesan más en el riesgo, en puntos de probabilidad.
 // =====================================================================
 
 import { getModelInfo } from "./api.js";
@@ -45,22 +45,29 @@ function showModel(churn) {
   }
 }
 
-function showWeights(weights) {
+// Cuántos datos se muestran en el gráfico (los de mayor efecto).
+const TOP_EFFECTS = 8;
+
+/** 0.178 → "+17.8 pts"   -0.05 → "−5 pts" */
+const points = (delta) => `${delta < 0 ? "−" : "+"}${formatNumber(Math.abs(delta) * 100, 1)} pts`;
+
+/** Qué pesa más: cuánto sube o baja la probabilidad al cambiar un solo dato (lo calcula la API). */
+function showEffects(effects) {
   const chart = $("#m-weights");
-  if (!weights.length) {
-    chart.replaceChildren(h("p", { class: "muted small", text: "Este modelo no permite ver el peso de cada dato." }));
+  const top = (effects ?? []).slice(0, TOP_EFFECTS);
+  if (!top.length) {
+    chart.replaceChildren(h("p", { class: "muted small", text: "La API no envió el peso de cada dato." }));
     return;
   }
-  const max = Math.max(...weights.map((w) => Math.abs(w.weight)));
-  const width = (w) => `${(Math.abs(w.weight) / max) * 100}%`;
-  const value = (w) => (w.weight > 0 ? "+" : "−") + Math.abs(w.weight).toFixed(2);
+  const max = Math.max(...top.map((e) => Math.abs(e.delta)), 0.001);
+  const bar = (e) => h("i", { style: `width: ${(Math.abs(e.delta) / max) * 100}%` });
   chart.replaceChildren(
-    ...weights.flatMap((w) => {
-      const up = w.weight > 0;
+    ...top.flatMap((e) => {
+      const up = e.delta > 0;
       return [
-        h("span", { class: "lbl", text: w.label }),
-        h("span", { class: "neg" }, up ? null : [h("em", { text: value(w) }), h("i", { style: `width: ${width(w)}` })]),
-        h("span", { class: "pos" }, up ? [h("i", { style: `width: ${width(w)}` }), h("em", { text: value(w) })] : null),
+        h("span", { class: "lbl", text: e.label }),
+        h("span", { class: "neg" }, up ? null : [h("em", { text: points(e.delta) }), bar(e)]),
+        h("span", { class: "pos" }, up ? [bar(e), h("em", { text: points(e.delta) })] : null),
       ];
     }),
   );
@@ -76,7 +83,7 @@ async function start() {
     return;
   }
   showModel(info.churn);
-  showWeights(info.churn.weights);
+  showEffects(info.churn.effects);
 }
 
 start();
