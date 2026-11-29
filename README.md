@@ -351,7 +351,7 @@ Lo que cada equipo **entrega** al siguiente. Con esto definido, todos pueden tra
 | Datos limpios | Limpieza y EDA → Modelos | `data/processed/telco_churn_clean.csv` (lo genera `src/cleaning/clean_data.py`) | Listo |
 | Segmentación de clientes | Modelos → API, Power BI | `models/telco_customer_segments.joblib` y `models/segments_info.json` (K-Means, k=4) | Listo; la API ya lo usa |
 | Modelo de churn | Modelos → API | `models/telco_churn_logistic.joblib` (regresión logística, 12 campos) y `models/churn_model_info.json` (umbral `0.325`) | Listo; la API ya lo usa |
-| Datos para el dashboard | Limpieza y EDA, Modelos → Power BI | `data/output/telco_churn_dashboard.csv` (lo genera `src/cleaning/clean_data.py`). Modelos agrega la columna `segment` uniendo por `customerID` | Parte de Limpieza y EDA lista; falta el segmento de Modelos |
+| Datos para el dashboard | Limpieza y EDA, Modelos → Power BI | `data/output/telco_churn_dashboard.csv` (lo genera `src/cleaning/clean_data.py`) y `data/output/telco_churn_dashboard_with_models.csv` (los mismos datos más `churn_probability`, `predicted_churn`, `segment` y `segment_name`, de Modelos) | Listo |
 | Predicción | API → Web | `GET /health` y `POST /predict` | v3: 12 campos, con la regresión logística y el segmento (abajo) |
 
 <details>
@@ -401,7 +401,7 @@ Ejemplo de `models/segments_info.json` (los valores son ilustrativos):
 
 **Modelos:** en el `.env`, `MODEL_PATH=models/telco_churn_logistic.joblib` (ver `.env.example`). El umbral sale de `models/churn_model_info.json` y los nombres de los segmentos, de `models/segments_info.json`. Si `MODEL_PATH` no está definida, la API usa un modelo de prueba y `model_version` es `"demo"`. Con `REQUIRE_MODEL=1`, si falta un modelo la API no arranca.
 
-**Cambios desde v2:** la petición pasa de 19 a 12 campos. Ya no se envían `PhoneService`, `MultipleLines`, `TotalCharges` ni los seis servicios de internet por separado; en su lugar van dos conteos que calcula la página. El umbral pasa de `0.46` a `0.325`.
+**Cambios desde v1:** la petición pasa de 19 a 12 campos. Ya no se envían `PhoneService`, `MultipleLines`, `TotalCharges` ni los seis servicios de internet por separado; en su lugar van dos conteos que calcula la página. La respuesta agrega `segment`. El umbral pasa de `0.50` a `0.325`. (La v2, con el segmento y los 19 campos, no llegó a `main`.)
 
 #### `GET /health`: ¿está encendida la API?
 
