@@ -38,7 +38,7 @@ flowchart LR
 ```
 
 - La web nunca lee los modelos ni los datos directamente: todo pasa por la API.
-- Mientras no lleguen los modelos reales del equipo de Modelos, la API usa **modelos de prueba** y la web muestra el aviso **"Modo demostración"**. Así nadie se queda esperando. Hoy existe el de churn, una regresión logística. El de segmentación, un K-Means de prueba, se agrega en la fase 3.
+- La API usa los **dos modelos reales** del equipo de Modelos (PR #14): una regresión logística para el churn y un K-Means de 4 segmentos. Si falta `MODEL_PATH` en el `.env`, usa un **modelo de prueba** y la web muestra el aviso **"Modo demostración"**.
 
 ---
 
@@ -76,7 +76,7 @@ El diseño sale del prototipo que preparó Michael: estilo Apple, con modo claro
 | Ruta | Qué hace | Fase |
 |---|---|---|
 | `GET /health` | Dice si la API está encendida y qué modelo usa | ✅ 0 |
-| `POST /predict` | Devuelve la probabilidad de baja, el nivel de riesgo (`low`, `medium` o `high`) y la versión del modelo. En la fase 3 agrega el segmento del cliente (`segment`) | ✅ 1 |
+| `POST /predict` | Devuelve la probabilidad de baja, el nivel de riesgo (`low`, `medium` o `high`), el segmento del cliente (`segment`) y la versión del modelo | ✅ 1 y 3 |
 | `GET /samples` y `GET /samples/random` | Devuelven clientes reales de ejemplo, con lo que pasó de verdad (`actual_churn`) | 2 |
 | `POST /recommendations` | Devuelve las acciones que más bajan el riesgo de un cliente | 2 |
 | `GET /insights` | Devuelve las cifras y los grupos para los gráficos de la página de Hallazgos | 2 |
@@ -91,8 +91,8 @@ Los detalles de `/health` y `/predict` (campos, respuestas y errores) están en 
 | Archivo | Para qué sirve |
 |---|---|
 | `app.py` | Define las rutas. Solo recibe la petición, llama al archivo que hace el trabajo y responde. Ya existe, con `/health` y `/predict` |
-| `schema.py` | Revisa que lleguen bien los 19 campos del cliente. También aplica las reglas de coherencia: si no tiene teléfono, no puede tener líneas múltiples; si no tiene internet, no puede tener servicios de internet; y debe tener al menos teléfono o internet |
-| `model_service.py` | Carga el modelo de churn indicado en `MODEL_PATH` (archivo `.env`) y, en la fase 3, también el de segmentación. Si no existen, usa modelos de prueba. También define los niveles de riesgo |
+| `schema.py` | Revisa que lleguen bien los 12 campos que usa el modelo de churn. Dos de ellos son conteos de servicios que calcula la página (`SecuritySupportCount` y `StreamingServicesCount`). También aplica la regla de coherencia: sin internet, los dos conteos son 0 |
+| `model_service.py` | Al arrancar, carga el modelo de churn indicado en `MODEL_PATH` (archivo `.env`), su umbral (`models/churn_model_info.json`) y el K-Means de segmentación. Si falta el de churn, usa un modelo de prueba. También define los niveles de riesgo |
 | `recommendations.py` | Guarda la lista de acciones de retención y calcula cuáles ayudan más |
 | `data_service.py` | Calcula las cifras de Hallazgos y elige los clientes de ejemplo. Lee `data/processed/`, o `data/raw/` mientras no exista. En la fase 3, también lee `models/segments_info.json` para `/segments` |
 | `batch.py` | Lee el CSV, revisa cada fila y resume los resultados. Las filas con error se informan, pero no detienen el resto |
@@ -100,7 +100,7 @@ Los detalles de `/health` y `/predict` (campos, respuestas y errores) están en 
 Las pruebas van en `tests/` y se ejecutan con `pytest`.
 
 > [!NOTE]
-> **Niveles de riesgo provisionales:** bajo si la probabilidad es menor que 30%, medio de 30% a 59% y alto desde 60%. Los ajustamos con el equipo de Modelos.
+> **Niveles de riesgo provisionales:** bajo si la probabilidad es menor que 30%, medio de 30% a 59% y alto desde 60%. El modelo real marca `churn: true` desde **32.5%** (umbral de Modelos), así que un cliente con 31% sale "medio" pero sin churn. Los ajustamos con el equipo de Modelos.
 
 ---
 
@@ -113,7 +113,7 @@ Cada fase termina con un **Pull Request de `api-web` a `main`**, que revisa Mich
 | **0. Preparación** | La base de la API (`/health`) y de las 5 páginas, los archivos compartidos y el contrato v1 | Días 1 y 2 | ✅ Hecha |
 | **1. Primera versión completa** | `schema.py`, `POST /predict` con el modelo de prueba y sus pruebas. `predict.html` con el formulario, el resultado, el ingreso en riesgo y los errores | Semana 1 | ✅ La API (PR #5) y `predict.html`, con el nuevo diseño |
 | **2. Lo que la hace destacar** | Clientes de ejemplo, recomendaciones y simulador, Hallazgos, Inicio y Sobre el proyecto | Semana 2 | ⏳ |
-| **3. Modelos reales, segmentos y lotes** | Los dos modelos del equipo de Modelos (segmentación y churn). Los segmentos en Predecir, Hallazgos y Por lotes, con `/segments` y el campo `segment` de `/predict`. También `/model-info`, `POST /predict/batch` y `batch.html` | Semana 3 | ⏳ |
+| **3. Modelos reales, segmentos y lotes** | Los dos modelos del equipo de Modelos (segmentación y churn). Los segmentos en Predecir, Hallazgos y Por lotes, con `/segments` y el campo `segment` de `/predict`. También `/model-info`, `POST /predict/batch` y `batch.html` | Semana 3 | 🚧 Modelos reales y segmento en Predecir (PR #15 y #16). Faltan `/segments`, `/model-info` y lotes |
 | **4. Pulido y demo** | Revisar la vista en celular, la accesibilidad y los textos. Completar el README y preparar el guion de la demo. Publicar en internet es opcional | Semana 4 | ⏳ |
 
 **Guion de la demo (3 minutos):** Inicio → un cliente de alto riesgo, su segmento y su recomendación → el simulador → Hallazgos y los segmentos → predicción por lotes con el dataset completo → Sobre el proyecto.
@@ -181,32 +181,29 @@ Abre `http://localhost:8000` en el navegador. Arriba a la derecha, un punto verd
 
 ## 📜 Lo que necesitamos de los otros equipos
 
-Mientras tanto la API usa modelos de prueba, así que nadie se queda bloqueado.
-
 | Equipo | Qué necesitamos | Para la fase | Estado |
 |---|---|---|---|
-| 🤖 Modelos | Los dos modelos: primero la segmentación y después el modelo de churn. Los detalles están en la lista de abajo | 3 | ⏳ Pendiente |
-| 🧹🔍 Limpieza y EDA | El nombre del archivo limpio en `data/processed/`. Saber qué hacen con los 11 `TotalCharges` vacíos (proponemos tratarlos como 0). Sus 4 o 5 hallazgos principales, en una frase cada uno | 2 | ⏳ Pendiente |
-| 📊 Dashboard | Una paleta de colores común, para que la web y Power BI se vean como un solo proyecto. Proponemos la de la web: azul `#0071e3` y, para el riesgo, verde `#34c759`, naranja `#ff9500` y rojo `#ff3b30` | 2 | ⏳ Pendiente |
+| 🤖 Modelos | Los dos modelos: la segmentación y el modelo de churn. Los detalles están en la lista de abajo | 3 | ✅ Entregados (PR #14) |
+| 🧹🔍 Limpieza y EDA | El nombre del archivo limpio en `data/processed/`. Saber qué hacen con los 11 `TotalCharges` vacíos (proponemos tratarlos como 0). Sus 4 o 5 hallazgos principales, en una frase cada uno | 2 | ✅ Listo (`telco_churn_clean.csv`, vacíos en 0) |
+| 📊 Dashboard | Una paleta de colores común, para que la web y Power BI se vean como un solo proyecto. Proponemos la de la web: azul `#0071e3` y, para el riesgo, verde `#34c759`, naranja `#ff9500` y rojo `#ff3b30` | 2 | ✅ Aplicada (PR #17) |
 | ⚙️ RPA (idea opcional) | Su bot podría usar `POST /predict/batch`, por ejemplo para generar cada semana la lista de clientes en riesgo | — | 💡 Propuesta |
 
-**Lo que necesitamos del equipo de Modelos:**
+**Lo que entregó el equipo de Modelos** (detalle en [`src/modeling/README_modeling.md`](../src/modeling/README_modeling.md)):
 
-Los dos modelos, entrenados con **scikit-learn 1.9.1** (la versión del `requirements.txt`) y guardados con `joblib` como un **Pipeline de scikit-learn**, es decir, el preprocesamiento y el modelo juntos. Los dos deben aceptar las columnas originales del dataset.
+Los dos modelos están entrenados con **scikit-learn 1.9.1** (la versión del `requirements.txt`) y guardados con `joblib` como **Pipelines de scikit-learn**: el preprocesamiento y el modelo juntos.
 
-1. **La segmentación (K-Means), que llega primero:**
-   - El `Pipeline` con el escalado, el one-hot y `KMeans`, con `random_state` fijo.
-   - El archivo `models/segments_info.json`, con el nombre, la descripción, la cantidad de clientes y la tasa de abandono de cada segmento.
-   - El detalle está en el README, en [Contratos entre equipos](../README.md#-contratos-entre-equipos).
-2. **El modelo de churn:**
-   - Que tenga `predict_proba`.
-   - El archivo `models/model_info.json`, con el algoritmo, la fecha, las columnas, el umbral y las métricas.
-   - Si se puede, los `customerID` del conjunto de prueba.
+1. **La segmentación (K-Means, k=4):**
+   - `models/telco_customer_segments.joblib`: escalado, one-hot y `KMeans` con `random_state=42`. Usa `tenure`, `MonthlyCharges`, `Contract` e `InternetService`.
+   - `models/segments_info.json`, con el nombre, la descripción, la cantidad de clientes y la tasa de abandono de cada segmento.
+2. **El modelo de churn (regresión logística):**
+   - `models/telco_churn_logistic.joblib`, con `predict_proba`. Recibe 12 campos, no los 19 del dataset.
+   - `models/churn_model_info.json`, con las columnas, el umbral (0.325) y las métricas.
+   - Falta, si se puede, la fecha de entrenamiento (para `/model-info`).
 
 ---
 
 ## ❓ Pendiente de decidir
 
-- Si el segmento también entra como columna del modelo de churn. Lo confirma el equipo de Modelos con el profesor. Si entra, el segmento se calcula dentro del `Pipeline` y la API sigue recibiendo los mismos 19 campos.
-- Los niveles de riesgo definitivos, junto con el equipo de Modelos.
+- Los niveles de riesgo definitivos, junto con el equipo de Modelos (hoy "medio" empieza en 30% y el umbral de churn es 32.5%).
+- `POST /predict/batch` recibe CSV con las columnas originales: la API tendrá que calcular ahí los dos conteos de servicios (`model_service.add_service_counts`).
 - Si al final publicamos la web en internet (es opcional).
