@@ -1,4 +1,4 @@
-COLOR PALLETE>>>>
+COLOR PALETTE>>>>
 
 Main:#0071e3
 Secondary:#b6deff
