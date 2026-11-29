@@ -1,5 +1,8 @@
 # 🔌🌐 Plan del equipo API y Web
 
+> [!TIP]
+> **¿Qué se construyó en cada fase?** Está en [api-web-fases.md](api-web-fases.md), con un documento por fase.
+
 Qué vamos a construir, en qué orden y quién hace cada parte. Si algo cambia, se actualiza en este archivo con un Pull Request.
 
 ---
@@ -128,9 +131,11 @@ Cada persona trabaja **solo en sus archivos**. Así dos personas no cambian el m
 |---|---|---|
 | Michael (mantenedor del repo) | Toda la página web (las 5 páginas y los archivos compartidos), contratos con los otros equipos, conectar los modelos reales, predicción por lotes, README y revisión de los Pull Requests | `web/` y `src/api/batch.py` |
 | Christopher ([chpujols-DS07](https://github.com/chpujols-DS07)) | La API y sus pruebas | `src/api/` (menos `batch.py`) y `tests/` |
+| Joan Acosta ([choanm](https://github.com/choanm)) | Conectar los modelos reales (churn y K-Means), las rutas de las fases 2 y 3, sus pruebas y las páginas que las usan | `src/api/`, `tests/` y `web/` |
+| Tancredi ([tancredi22](https://github.com/tancredi22)) | _(por definir)_ | |
 
 > [!IMPORTANT]
-> - Si necesitas un cambio en la web o en `src/api/batch.py`, pídeselo a Michael. Si es en el resto de la API o en las pruebas, a Christopher.
+> - Si necesitas un cambio en la web o en `src/api/batch.py`, pídeselo a Michael. Si es en el resto de la API o en las pruebas, a Christopher o a Joan.
 > - El **encabezado y el pie** son iguales en las 5 páginas: si cambia uno, se cambia en todas a la vez.
 
 ---

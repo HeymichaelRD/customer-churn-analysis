@@ -112,7 +112,7 @@ Cada equipo trabaja **en su carpeta** y **en su rama**. Así nadie pisa el traba
 | ⚙️ RPA | `src/rpa/` | `rpa` | Bot de automatización en Python |
 
 > [!TIP]
-> El plan del equipo API y Web (qué vamos a construir, en qué fases y quién hace qué) está en [`docs/plan-api-web.md`](docs/plan-api-web.md).
+> El plan del equipo API y Web (qué vamos a construir, en qué fases y quién hace qué) está en [`docs/plan-api-web.md`](docs/plan-api-web.md). Lo que se construyó en cada fase, con un documento por fase, está en [`docs/api-web-fases.md`](docs/api-web-fases.md).
 >
 > El avance, los criterios y los pendientes del equipo de Limpieza y EDA están en [`docs/plan-cleaning-eda.md`](docs/plan-cleaning-eda.md).
 
