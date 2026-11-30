@@ -14,9 +14,7 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/insights.css" />
     <script type="module" src="js/common.js"></script>
-    <!-- El código de esta página va en js/insights.js: créalo y quita este comentario.
     <script type="module" src="js/insights.js"></script>
-    -->
   </head>
   <body>
     <a class="skip" href="#main">Saltar al contenido</a>
@@ -69,7 +67,7 @@
       </div>
 
       <div class="wrap">
-        <!-- Cifras del dataset original. En la Fase 2, js/insights.js las toma de GET /insights. -->
+        <!-- Cifras del dataset original. js/insights.js las actualiza con GET /insights. -->
         <div class="kpis" id="kpis">
           <div class="tile-stat">
             <span>Clientes</span>
@@ -88,31 +86,56 @@
           </div>
         </div>
 
-        <div class="placeholder-stack">
-          <!-- Fase 2 (js/insights.js): en el prototipo es <div class="explorer">. -->
-          <div class="placeholder">
-            <span class="placeholder-tag">Fase 2</span>
-            <b>Explorador de hallazgos</b>
-            <p>
-              Pestañas para elegir el criterio (contrato, antigüedad, internet, método de pago…), el hallazgo en una
-              frase y un gráfico de barras con la tasa de abandono de cada grupo. También se puede ver como tabla.
-            </p>
-            <p class="caption">Usa <code>GET /insights</code>.</p>
+        <!-- Explorador: js/insights.js arma las pestañas y el gráfico con GET /insights -->
+        <div class="explorer" id="explorer">
+          <div class="tabs" role="tablist" aria-label="Criterio" id="ex-tabs"></div>
+          <p class="insight" id="ex-insight" aria-live="polite">Cargando los datos…</p>
+          <div class="chart" id="ex-chart"></div>
+          <div class="chart-foot">
+            <span class="caption" id="ex-foot"></span>
+            <button class="text-btn" type="button" id="ex-toggle" aria-expanded="false" hidden>Ver como tabla</button>
           </div>
+          <div class="data-table table-card" id="ex-table" hidden></div>
+        </div>
 
-          <!-- Fase 2 (js/insights.js): en el prototipo es <div class="builder">. -->
-          <div class="placeholder">
-            <span class="placeholder-tag">Fase 2</span>
-            <b>Arma un segmento</b>
-            <p>
-              Combina contrato, internet, antigüedad y método de pago, y mira cuántos clientes de ese grupo se fueron,
-              comparado con el promedio.
-            </p>
-            <p class="caption">
-              Usa <code>GET /insights</code>, con los conteos de cada combinación de esos 4 criterios.
-            </p>
+        <!-- Arma un segmento: conteos de cada combinación de 4 criterios (builder de GET /insights) -->
+        <div class="builder" id="builder" hidden>
+          <div class="builder-controls">
+            <div class="builder-intro">
+              <h2 class="builder-title">Arma un segmento</h2>
+              <p class="muted">Combina contrato, internet, antigüedad y método de pago. Mira cuántos de ese grupo se fueron.</p>
+            </div>
+            <div class="builder-groups" id="b-groups"></div>
+            <button class="text-btn builder-reset" type="button" id="b-reset">Volver a empezar</button>
+          </div>
+          <div class="builder-out" aria-live="polite">
+            <p class="caption" id="b-desc">Todos los clientes</p>
+            <p class="big-pct" id="b-pct">—</p>
+            <p class="muted" id="b-count"></p>
+            <div class="compare">
+              <div class="compare-row">
+                <span>Este grupo</span>
+                <span><i id="b-bar"></i></span>
+                <b id="b-bar-value"></b>
+              </div>
+              <div class="compare-row">
+                <span>Promedio</span>
+                <span><i class="avg" id="b-avg"></i></span>
+                <b id="b-avg-value"></b>
+              </div>
+            </div>
           </div>
         </div>
+      </div>
+
+      <!-- Segmentos de K-Means: GET /segments -->
+      <div class="wrap section" id="segments-section" hidden>
+        <div class="section-head">
+          <p class="eyebrow eyebrow-accent">Segmentos de clientes</p>
+          <h2 class="h2" id="segments-title">Grupos de clientes que encontró K-Means.</h2>
+          <p class="muted" id="segments-note"></p>
+        </div>
+        <div class="segments" id="segments"></div>
       </div>
     </main>
 

@@ -11,13 +11,17 @@
 //  cuántos tiene el cliente: antes de cada envío se calculan
 //  SecuritySupportCount y StreamingServicesCount (ver toApiPayload).
 //
-//  Fase 2 (cuando existan en la API): clientes de ejemplo (GET /samples),
-//  si el modelo acertó y las recomendaciones (POST /recommendations).
+//  También:
+//  - clientes reales de ejemplo (GET /samples y GET /samples/random) y,
+//    mientras no se cambie nada, si el modelo acertó con ellos;
+//  - las 3 acciones que más bajan el riesgo (POST /recommendations), con
+//    un botón para aplicarlas al formulario;
+//  - abrir un cliente que llega de Por lotes (predict.html#cliente=...).
 // =====================================================================
 
-import { predict } from "./api.js";
+import { getRandomSample, getRecommendations, getSamples, predict } from "./api.js";
 import { FIELDS, FIELD_GROUPS, formatMoney, formatPercent, valueLabel } from "./labels.js";
-import { $, h, icon, makeSeg, mountRing, prefersReducedMotion, setBadge } from "./ui.js";
+import { $, h, icon, makeSeg, mountRing, prefersReducedMotion, setBadge, toast } from "./ui.js";
 
 // --- Datos fijos -------------------------------------------------------
 
@@ -84,11 +88,12 @@ const SLIDERS = {
   MonthlyCharges: { min: 18, max: 120, step: 0.05 },
 };
 
-// Cliente con el que empieza la página: uno real del dataset, de alto riesgo.
-// En la Fase 2 los clientes de ejemplo llegarán de GET /samples.
+// Cliente con el que empieza la página: uno real del dataset, de alto riesgo, que se fue.
+// Es el mismo que GET /samples da como "Alto riesgo"; así la página abre sin esperar a la API.
 const EXAMPLE = {
   id: "9305-CDSKC",
   label: "Cliente de ejemplo",
+  actual: true,
   customer: {
     gender: "Female",
     SeniorCitizen: 0,
@@ -122,6 +127,29 @@ function toApiPayload(data) {
   );
   const values = { ...data, ...counts };
   return Object.fromEntries(API_FIELDS.map((field) => [field, values[field]]));
+}
+
+// Al subir un conteo (por ejemplo, con la recomendación "Sumar un servicio de
+// seguridad o soporte"), se activa el primer servicio que falte, en este orden.
+const COUNT_ORDER = {
+  SecuritySupportCount: ["TechSupport", "OnlineSecurity", "OnlineBackup", "DeviceProtection"],
+  StreamingServicesCount: ["StreamingTV", "StreamingMovies"],
+};
+
+/**
+ * Lo contrario de toApiPayload: de los 12 campos de la API a los del formulario.
+ * Los conteos no dicen QUÉ servicios tiene: se activan los primeros de COUNT_ORDER.
+ */
+function fromApiPayload(payload) {
+  const data = { ...payload };
+  for (const [name, services] of Object.entries(COUNT_ORDER)) {
+    services.forEach((service, i) => {
+      if (payload.InternetService === "No") data[service] = "No internet service";
+      else data[service] = i < payload[name] ? "Yes" : "No";
+    });
+    delete data[name];
+  }
+  return data;
 }
 
 // --- Estado de la página -----------------------------------------------
@@ -315,7 +343,10 @@ function setField(field, value) {
   scheduleUpdate();
 }
 
-/** Carga un cliente en el formulario. `info` dice de dónde viene: { id, label }. */
+/**
+ * Carga un cliente en el formulario. `info` dice de dónde viene: { id, label, actual }.
+ * `actual` es lo que pasó de verdad (true: se fue; false: se quedó; undefined: no se sabe).
+ */
 function loadCustomer(data, info) {
   customer = Object.fromEntries(CUSTOMER_FIELDS.map((field) => [field, data[field]]));
   baseline = { customer: { ...customer }, probability: null, info };
@@ -344,9 +375,14 @@ async function updateResult() {
   latest = request;
   const asked = { ...customer }; // el formulario en este momento
   const sent = toApiPayload(asked); // lo que recibe la API
+  // Las recomendaciones se piden a la vez que la predicción; se muestran cuando llegan.
+  const recommendations = getRecommendations(sent).catch((error) => error);
   try {
     const answer = await predict(sent, { signal: request.signal });
-    if (request === latest) showResult(asked, sent, answer);
+    if (request !== latest) return;
+    showResult(asked, sent, answer);
+    const recs = await recommendations;
+    if (request === latest) showRecommendations(recs);
   } catch (error) {
     // Si ya hay una petición más nueva, esta respuesta no importa.
     if (request === latest) showError(sent, error);
@@ -387,6 +423,7 @@ function showResult(asked, sent, answer) {
   $("#r-year").textContent = formatMoney(monthly * 12, 0);
 
   showSegment(answer.segment);
+  showTruth(unchanged, churn);
   showPayload(sent, `Respuesta 200\n${JSON.stringify(answer, null, 2)}`);
 
   $("#mini-value").textContent = formatPercent(probability, 0);
@@ -404,6 +441,8 @@ function showError(sent, error) {
   // Si la API rechazó un dato, se corrige el dato; intentar de nuevo no sirve.
   $("#r-retry").hidden = error.status === 400;
   $("#r-error").hidden = false;
+  $("#r-truth").hidden = true;
+  showRecommendations(null);
   clearFieldError();
   if (controls[error.field]) {
     fieldError = { field: error.field, message: error.message };
@@ -456,12 +495,163 @@ function showSegment(segment) {
   $("#r-segment-desc").textContent = segment.description;
 }
 
+/**
+ * ¿Acertó el modelo? Solo para clientes reales (con `actual`) y mientras no se cambie
+ * ningún dato: en una simulación no hay un resultado real con qué comparar.
+ */
+function showTruth(unchanged, churn) {
+  const box = $("#r-truth");
+  const actual = baseline.info.actual;
+  box.hidden = typeof actual !== "boolean";
+  if (box.hidden) return;
+
+  if (!unchanged) {
+    box.className = "truth na";
+    box.replaceChildren(icon("info"), h("span", { text: "Simulación: no hay un resultado real con qué comparar." }));
+    return;
+  }
+  const hit = churn === actual;
+  box.className = `truth ${hit ? "ok" : "miss"}`;
+  box.replaceChildren(
+    icon(hit ? "check" : "alert"),
+    h(
+      "span",
+      {},
+      "En la realidad, este cliente ",
+      h("b", { text: actual ? "se fue" : "se quedó" }),
+      ". El modelo ",
+      h("b", { text: hit ? "acertó" : "se equivocó" }),
+      ".",
+    ),
+  );
+}
+
+// --- Recomendaciones -------------------------------------------------------
+
+/** Muestra las acciones de POST /recommendations. `recs` puede ser un error, o null para vaciar. */
+function showRecommendations(recs) {
+  const list = $("#r-recs");
+  const empty = $("#r-recs-empty");
+  list.replaceChildren();
+  empty.hidden = true;
+  if (recs === null) return;
+
+  if (recs instanceof Error) {
+    empty.textContent = `No se pudieron calcular las recomendaciones: ${recs.message}`;
+    empty.hidden = false;
+    return;
+  }
+  if (recs.actions.length === 0) {
+    empty.textContent = "Ninguna de las acciones probadas baja el riesgo de este cliente.";
+    empty.hidden = false;
+    return;
+  }
+
+  for (const action of recs.actions) {
+    const apply = h("button", { class: "btn btn-sm btn-tinted", type: "button", text: "Probar" });
+    apply.addEventListener("click", () => applyAction(action, recs.probability));
+    list.append(
+      h(
+        "li",
+        { class: "rec", title: action.description },
+        h("span", { class: "rec-name", text: action.name }),
+        h(
+          "span",
+          { class: "rec-meta" },
+          `De ${formatPercent(recs.probability, 0)} a `,
+          h("b", { text: formatPercent(action.probability, 0) }),
+        ),
+        apply,
+        h(
+          "span",
+          { class: "rec-bar", "aria-hidden": "true" },
+          h("i", { class: "from", style: `width: ${recs.probability * 100}%` }),
+          h("i", { class: "to", style: `width: ${action.probability * 100}%` }),
+        ),
+      ),
+    );
+  }
+}
+
+/** Aplica una recomendación al formulario, con "Deshacer" en el mensaje flotante. */
+function applyAction(action, from) {
+  const before = { ...customer };
+  for (const [field, value] of Object.entries(action.changes)) {
+    if (field in COUNT_ORDER) {
+      // Se activan servicios hasta llegar al conteo nuevo
+      const payload = toApiPayload(customer);
+      for (const service of COUNT_ORDER[field]) {
+        if (payload[field] >= value) break;
+        if (customer[service] === "No") {
+          customer[service] = "Yes";
+          payload[field] += 1;
+        }
+      }
+    } else {
+      customer[field] = value;
+    }
+  }
+  writeAll();
+  scheduleUpdate();
+  toast(`${action.name}: de ${formatPercent(from, 0)} a ${formatPercent(action.probability, 0)}.`, {
+    label: "Deshacer",
+    fn: () => {
+      customer = before;
+      writeAll();
+      scheduleUpdate();
+    },
+  });
+}
+
 /** "Ver la petición a la API": lo que se envió y lo que respondió. */
 function showPayload(sent, answerText) {
   $("#r-payload").textContent = `POST /predict\n${JSON.stringify(sent, null, 2)}\n\n${answerText}`;
 }
 
 $("#r-retry").addEventListener("click", updateResult);
+
+// --- Clientes de ejemplo -----------------------------------------------------
+
+const SAMPLE_ICONS = { high: "warn", medium: "alert", loyal: "check", random: "shuffle" };
+const sampleButtons = [];
+
+/** Marca el botón del cliente cargado (o ninguno, si se abrió otro). */
+function pressSample(button) {
+  for (const other of sampleButtons) other.setAttribute("aria-pressed", String(other === button));
+}
+
+function sampleButton(label, kind, load) {
+  const button = h("button", { class: "chip", type: "button", "aria-pressed": "false" }, icon(SAMPLE_ICONS[kind]), label);
+  button.addEventListener("click", async () => {
+    try {
+      await load();
+      pressSample(button);
+    } catch (error) {
+      toast(error.message);
+    }
+  });
+  sampleButtons.push(button);
+  return button;
+}
+
+function loadSample(sample) {
+  loadCustomer(sample.customer, { id: sample.id, label: sample.label, actual: sample.actual_churn });
+}
+
+async function buildSamples() {
+  const bar = $("#samples");
+  try {
+    const { samples } = await getSamples();
+    for (const sample of samples) {
+      const button = sampleButton(sample.label, sample.kind, async () => loadSample(sample));
+      bar.append(button);
+      if (sample.id === baseline.info.id) button.setAttribute("aria-pressed", "true");
+    }
+    bar.append(sampleButton("Al azar", "random", async () => loadSample(await getRandomSample())));
+  } catch {
+    bar.append(h("span", { class: "caption", text: "Se cargarán cuando la API esté encendida." }));
+  }
+}
 
 // --- Barra flotante en el celular, cuando el resultado no se ve -------------
 
@@ -476,4 +666,23 @@ $("#mini-go").addEventListener("click", () => {
 
 // --- Al abrir la página ---------------------------------------------------------
 
-loadCustomer(EXAMPLE.customer, { id: EXAMPLE.id, label: EXAMPLE.label });
+/**
+ * Cliente que llega de Por lotes: predict.html#cliente=<JSON con los 12 campos de la API>.
+ * Devuelve null si no hay uno o no se puede leer.
+ */
+function customerFromLink() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!params.has("cliente")) return null;
+  try {
+    const { id, actual, customer: payload } = JSON.parse(params.get("cliente"));
+    if (!API_FIELDS.every((field) => field in payload)) return null;
+    return { data: fromApiPayload(payload), info: { id: id ?? "sin ID", label: "Cliente del lote", actual } };
+  } catch {
+    return null;
+  }
+}
+
+const linked = customerFromLink();
+if (linked) loadCustomer(linked.data, linked.info);
+else loadCustomer(EXAMPLE.customer, { id: EXAMPLE.id, label: EXAMPLE.label, actual: EXAMPLE.actual });
+buildSamples();
