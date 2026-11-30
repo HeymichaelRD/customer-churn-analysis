@@ -3,14 +3,14 @@
 //  - Las cifras clave (GET /insights).
 //  - El explorador: una pestaña por criterio, el hallazgo en una frase y un
 //    gráfico de barras con la tasa de abandono de cada grupo. También como tabla.
-//  - "Arma un segmento": combina 4 criterios y mira cuántos se fueron.
+//  - "Arma un grupo": combina 4 criterios y mira cuántos se fueron.
 //  - Los segmentos de K-Means (GET /segments).
 //  Los gráficos son HTML y CSS, sin librerías.
 // =====================================================================
 
 import { getInsights, getSegments } from "./api.js";
-import { formatMoney, formatNumber, formatPercent } from "./labels.js";
-import { $, bindTip, h, prefersReducedMotion } from "./ui.js";
+import { formatMoney, formatNumber, formatPercent, segmentText } from "./labels.js";
+import { $, bindTip, h, prefersReducedMotion, segmentColor, tilt, waffle } from "./ui.js";
 
 let insights = null;
 
@@ -18,7 +18,13 @@ let insights = null;
 
 function showKpis({ kpis }) {
   const tile = (label, value, note) =>
-    h("div", { class: "tile-stat" }, h("span", { text: label }), h("b", { text: value }), h("small", { text: note }));
+    h(
+      "div",
+      { class: "card card--default tile-stat" },
+      h("span", { class: "tile-label", text: label }),
+      h("b", { text: value }),
+      h("small", { text: note }),
+    );
   $("#kpis").replaceChildren(
     tile("Clientes", formatNumber(kpis.customers), "en el dataset"),
     tile("Tasa de abandono", formatPercent(kpis.churn_rate, 1), `${formatNumber(kpis.churned)} clientes se fueron`),
@@ -57,7 +63,7 @@ function drawChart(dimension) {
   // Cada grupo va en su fila del grid; la capa de líneas ocupa todas las filas de la columna 2.
   const rows = groups.flatMap((group, i) => {
     const row = `grid-row: ${i + 1}`;
-    const bar = h("span", { class: "bar", style: "width: 0" });
+    const bar = h("span", { class: `bar ${group.churn_rate > average ? "up" : "down"}`, style: "width: 0" });
     const track = h(
       "div",
       {
@@ -104,9 +110,9 @@ function drawTable(dimension) {
       "tr",
       {},
       h("td", { text: g.label }),
-      h("td", { class: "num", text: formatNumber(g.customers) }),
-      h("td", { class: "num", text: formatNumber(g.churned) }),
-      h("td", { class: "num", text: formatPercent(g.churn_rate, 1) }),
+      h("td", { class: "r", text: formatNumber(g.customers) }),
+      h("td", { class: "r", text: formatNumber(g.churned) }),
+      h("td", { class: "r", text: formatPercent(g.churn_rate, 1) }),
     ),
   );
   $("#ex-table").replaceChildren(
@@ -124,9 +130,9 @@ function drawTable(dimension) {
             "tr",
             {},
             h("th", { scope: "col", text: dimension.label }),
-            h("th", { scope: "col", class: "num", text: "Clientes" }),
-            h("th", { scope: "col", class: "num", text: "Se fueron" }),
-            h("th", { scope: "col", class: "num", text: "Tasa" }),
+            h("th", { scope: "col", class: "r", text: "Clientes" }),
+            h("th", { scope: "col", class: "r", text: "Se fueron" }),
+            h("th", { scope: "col", class: "r", text: "Tasa" }),
           ),
         ),
         h("tbody", {}, rows),
@@ -138,10 +144,12 @@ function drawTable(dimension) {
 function selectDimension(index) {
   const dimension = insights.dimensions[index];
   $("#ex-tabs")
-    .querySelectorAll(".tab")
+    .querySelectorAll(".toggle-button")
     .forEach((tab, i) => {
       tab.setAttribute("aria-selected", String(i === index));
+      tab.dataset.selected = i === index;
       tab.tabIndex = i === index ? 0 : -1;
+      if (i === index) tab.scrollIntoView({ block: "nearest", inline: "nearest" });
     });
   $("#ex-insight").textContent = dimension.insight;
   drawChart(dimension);
@@ -151,7 +159,7 @@ function selectDimension(index) {
 function buildExplorer() {
   const tabs = insights.dimensions.map((dimension, i) =>
     h("button", {
-      class: "tab",
+      class: "toggle-button toggle-button--sm",
       type: "button",
       role: "tab",
       "aria-controls": "ex-chart",
@@ -173,18 +181,19 @@ function buildExplorer() {
 
   const toggle = $("#ex-toggle");
   toggle.hidden = false;
+  $("#ex-legend").hidden = false;
   toggle.addEventListener("click", () => {
     const table = $("#ex-table");
     table.hidden = !table.hidden;
     $("#ex-chart").hidden = !table.hidden;
+    $("#ex-legend").hidden = !table.hidden;
     toggle.textContent = table.hidden ? "Ver como tabla" : "Ver como gráfico";
     toggle.setAttribute("aria-expanded", String(!table.hidden));
   });
-  $("#ex-foot").textContent = `Tasa de abandono de cada grupo. La línea es el promedio de los ${formatNumber(insights.kpis.customers)} clientes.`;
   selectDimension(0);
 }
 
-// --- Arma un segmento -------------------------------------------------------
+// --- Arma un grupo -------------------------------------------------------
 
 const chosen = {}; // { Contract: "Month-to-month", ... }; sin la clave = "Todos"
 
@@ -211,21 +220,27 @@ function updateBuilder() {
     $("#b-count").textContent = "No hay clientes con esa combinación.";
     $("#b-bar").style.width = "0";
     $("#b-bar-value").textContent = "—";
+    $("#b-waffle").hidden = true;
   } else {
     const rate = churned / customers;
     $("#b-pct").textContent = formatPercent(rate, 1);
     $("#b-count").textContent = `de ${formatNumber(customers)} clientes se fue (${formatNumber(churned)}).`;
     $("#b-bar").style.width = `${rate * 100}%`;
     $("#b-bar-value").textContent = formatPercent(rate, 0);
+    $("#b-bar").className = parts.length === 0 ? "avg" : rate > average ? "up" : "down";
+    $("#b-waffle").hidden = false;
+    waffle($("#b-waffle"), rate, 100);
   }
   $("#b-avg").style.width = `${average * 100}%`;
   $("#b-avg-value").textContent = formatPercent(average, 0);
 
   $("#b-groups")
-    .querySelectorAll(".chip")
+    .querySelectorAll(".toggle-button")
     .forEach((chip) => {
       const value = chip.dataset.value === "" ? undefined : chip.dataset.value;
-      chip.setAttribute("aria-pressed", String(chosen[chip.dataset.dimension] === value));
+      const selected = chosen[chip.dataset.dimension] === value;
+      chip.setAttribute("aria-pressed", String(selected));
+      chip.dataset.selected = selected;
     });
 }
 
@@ -241,7 +256,7 @@ function buildBuilder() {
         { class: "chip-row" },
         options.map((option) =>
           h("button", {
-            class: "chip",
+            class: "toggle-button toggle-button--sm",
             type: "button",
             "data-dimension": dimension.id,
             "data-value": option.value,
@@ -267,7 +282,17 @@ function buildBuilder() {
 
 // --- Segmentos de K-Means --------------------------------------------------
 
-const riskOf = (rate) => (rate >= 0.4 ? "high" : rate >= 0.2 ? "medium" : "low");
+
+/**
+ * La descripción que escribe el equipo de Modelos viene en una sola línea, separada por ";".
+ * Se muestra como lista, sin el abandono observado, que ya está en la tarjeta.
+ */
+const traits = (description) =>
+  segmentText(description)
+    .replace(/\.$/, "")
+    .split("; ")
+    .filter((text) => !text.startsWith("churn "))
+    .map((text) => text.charAt(0).toUpperCase() + text.slice(1));
 
 async function buildSegments() {
   let body;
@@ -284,28 +309,44 @@ async function buildSegments() {
     "El abandono no se usó para formarlos: se compara después.";
   const cards = [...body.segments]
     .sort((a, b) => b.churn_rate - a.churn_rate)
-    .map((segment) =>
-      h(
+    .map((segment) => {
+      // Sin color de riesgo: los niveles bajo, medio y alto son de cada cliente, no del grupo.
+      const badge = h("span", { class: "chip", text: `${formatPercent(segment.churn_rate, 1)} se fue` });
+      const grid = h("div", { class: "waffle" });
+      waffle(grid, segment.churn_rate, 100);
+      const fact = (label, value) => h("div", {}, h("dt", { text: label }), h("dd", { text: value }));
+      const card = h(
         "article",
-        { class: "segment-card" },
-        h("h3", { text: segment.name }),
-        h("p", { text: segment.description }),
+        { class: "card card--default segment-card", "data-tilt": true, style: `--c: ${segmentColor(segment.id)}` },
+        h("div", { class: "segment-head" }, h("h3", {}, h("i", { class: "dot", "aria-hidden": "true" }), segment.name), badge),
         h(
-          "dl",
-          {},
-          h("div", {}, h("dt", { text: "Clientes" }), h("dd", { text: formatNumber(segment.customers) })),
-          h("div", {}, h("dt", { text: "Se fue" }), h("dd", { text: formatPercent(segment.churn_rate, 1) })),
+          "div",
+          { class: "segment-body" },
+          grid,
+          h(
+            "div",
+            { class: "segment-facts" },
+            h("p", { class: "segment-cap", text: `${Math.round(segment.churn_rate * 100)} de cada 100 se fueron` }),
+            h(
+              "dl",
+              {},
+              fact("Clientes", formatNumber(segment.customers)),
+              fact("Del total", formatPercent(segment.share, 1)),
+            ),
+          ),
+          h("ul", { class: "segment-traits" }, traits(segment.description).map((text) => h("li", { text }))),
         ),
-        h(
-          "span",
-          { class: "seg-bar", "data-risk": riskOf(segment.churn_rate), "aria-hidden": "true" },
-          h("i", { style: `width: ${segment.churn_rate * 100}%` }),
-        ),
-        h("small", { class: "caption", text: `${formatPercent(segment.share, 1)} de los clientes` }),
-      ),
-    );
+      );
+      tilt(card, 3);
+      return card;
+    });
   $("#segments").replaceChildren(...cards);
   $("#segments-section").hidden = false;
+  // Si se llegó con insights.html#segments-section, la sección no existía todavía al abrir la página.
+  if (location.hash === "#segments-section") {
+    await ready;
+    $("#segments-section").scrollIntoView();
+  }
 }
 
 // --- Al abrir la página ---------------------------------------------------------
@@ -314,7 +355,9 @@ async function start() {
   try {
     insights = await getInsights();
   } catch (error) {
-    $("#ex-insight").textContent = error.message;
+    const insight = $("#ex-insight");
+    insight.className = "alert alert--danger error-box";
+    insight.textContent = error.message;
     return;
   }
   showKpis(insights);
@@ -322,5 +365,5 @@ async function start() {
   buildBuilder();
 }
 
-start();
+const ready = start();
 buildSegments();

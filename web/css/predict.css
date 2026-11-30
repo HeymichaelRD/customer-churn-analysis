@@ -39,138 +39,140 @@
   }
 }
 
-/* --- Formulario: listas agrupadas, como en Ajustes de iOS ---------------- */
+/* --- Formulario: una tarjeta por grupo y los campos en dos columnas -------- */
 .form {
   display: grid;
-  gap: 30px;
+  gap: 18px;
   min-width: 0;
 }
 
-.group {
+.form-card {
+  gap: 18px;
+  padding: 22px;
+}
+
+.form-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.form-card-head h2 {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.step-tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--accent-text);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.field {
   display: grid;
   gap: 8px;
+  align-content: center;
   min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
-.group-title {
-  padding: 0 16px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--fg-2);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.field-wide {
+  grid-column: 1 / -1;
 }
 
-.group-list {
-  border-radius: var(--r-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-}
-
-.row {
-  position: relative;
-  display: flex;
+/* Sí o No: el nombre a la izquierda y el interruptor a la derecha */
+.field-switch {
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 52px;
-  padding: 9px 16px;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--hairline);
 }
 
-.row + .row::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 16px;
-  right: 0;
-  border-top: 1px solid var(--hairline);
+.field-range {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 14px;
+  padding-block: 6px;
+}
+
+.field-range .slider {
+  grid-column: 1 / -1;
 }
 
 .row-label {
   display: grid;
   gap: 1px;
   min-width: 0;
-  font-size: 16px;
-  letter-spacing: -0.015em;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .row-label small {
-  font-size: 13px;
+  font-size: 12.5px;
+  font-weight: 400;
   color: var(--fg-3);
-  letter-spacing: -0.005em;
 }
 
 .row-label small:empty {
   display: none;
 }
 
-.row .seg {
-  flex: 0 1 300px;
-}
-
-.row-range {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  row-gap: 4px;
-  padding-block: 12px 10px;
-}
-
-.row-range .range {
-  grid-column: 1 / -1;
-}
-
 .num-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: var(--fg-2);
-  font-size: 14px;
-}
-
-.row.is-off .row-label > span {
-  color: var(--fg-2);
-}
-
-.row-tool {
-  display: inline-flex;
-  align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+}
+
+.num-unit {
+  font-size: 13px;
+  color: var(--fg-3);
+}
+
+.field.is-off .row-label > span {
+  color: var(--fg-3);
 }
 
 @media (max-width: 520px) {
-  .row-seg {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding-block: 12px;
+  .form-card {
+    padding: 18px 16px;
   }
 
-  .row .seg {
-    flex: none;
+  .fields {
+    grid-template-columns: 1fr;
   }
 
-  .row-select {
-    flex-wrap: wrap;
+  .field-range {
+    grid-template-columns: 1fr;
+  }
+
+  .field-range .number-field__group {
+    width: 148px;
+  }
+
+  .num-wrap {
+    justify-content: space-between;
   }
 }
 
 /* --- Resultado ----------------------------------------------------------- */
 .result {
   position: sticky;
-  top: calc(env(safe-area-inset-top, 0px) + var(--nav-h) + 20px);
+  top: calc(env(safe-area-inset-top, 0px) + var(--nav-h) + 28px);
   display: grid;
   gap: 0;
   padding: 26px;
   border-radius: var(--r-xl);
-  background: var(--surface);
   box-shadow: var(--shadow-float);
-  min-width: 0;
 }
 
 .result-top {
@@ -270,16 +272,23 @@
   color: var(--fg-2);
 }
 
+.delta[data-dir="up"] {
+  background: var(--risk-high-soft);
+  color: var(--risk-high-text);
+}
+
+.delta[data-dir="down"] {
+  background: var(--risk-low-soft);
+  color: var(--risk-low-text);
+}
+
 .delta b {
-  color: var(--fg);
+  color: inherit;
   font-weight: 600;
 }
 
-.result hr {
-  width: 100%;
+.result .separator {
   margin: 20px 0;
-  border: 0;
-  border-top: 1px solid var(--hairline);
 }
 
 .kv {
@@ -317,7 +326,11 @@
 /* Segmento K-Means del cliente */
 .segment {
   display: grid;
-  gap: 4px;
+  gap: 5px;
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: var(--r-md);
+  background: var(--fill);
 }
 
 .segment[hidden] {
@@ -329,7 +342,16 @@
   color: var(--fg-2);
 }
 
+.segment-name .dot {
+  width: 10px;
+  height: 10px;
+  background: var(--c);
+}
+
 .segment-name {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 700;
@@ -343,17 +365,17 @@
 
 .segment-note {
   font-size: 12px;
-  color: var(--fg-3);
+  color: var(--fg-2);
 }
 
 .truth {
-  display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 12px;
   padding: 12px 14px;
   border-radius: var(--r-md);
-  background: var(--bg);
+  box-shadow: none;
+  background: var(--fill);
   font-size: 14px;
   color: var(--fg-2);
 }
@@ -369,16 +391,20 @@
   flex: none;
 }
 
-.truth.ok svg {
-  color: var(--risk-low);
+.truth.alert--success {
+  background: var(--risk-low-soft);
 }
 
-.truth.miss svg {
-  color: var(--risk-medium);
+.truth.alert--success svg {
+  color: var(--risk-low-text);
 }
 
-.truth.na svg {
-  color: var(--fg-3);
+.truth.alert--warning {
+  background: var(--risk-medium-soft);
+}
+
+.truth.alert--warning svg {
+  color: var(--risk-medium-text);
 }
 
 /* --- Recomendaciones de retención ---------------------------------------- */
@@ -411,7 +437,13 @@
   gap: 6px 12px;
   padding: 12px 14px;
   border-radius: var(--r-md);
-  background: var(--bg);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+/* La acción que más baja el riesgo */
+.rec:first-child {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 
 .rec-name {
@@ -433,30 +465,11 @@
   font-weight: 600;
 }
 
-.rec-bar {
+.rec .meter {
   grid-column: 1 / -1;
-  position: relative;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--fill);
-  overflow: hidden;
 }
 
-.rec-bar i {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 4px;
-}
-
-.rec-bar .from {
-  background: var(--fill-2);
-}
-
-.rec-bar .to {
-  background: var(--accent);
-}
-
-.rec .btn-sm {
+.rec .button {
   grid-row: 1 / 3;
   grid-column: 2;
 }
@@ -518,9 +531,9 @@
   font-weight: 600;
 }
 
-/* --- Barra flotante con el resultado (solo en el celular) ---------------- */
+/* --- Barra flotante con el resultado, cuando el anillo no se ve ----------- */
 .mini-result {
-  display: none;
+  display: flex;
   position: fixed;
   z-index: 45;
   left: max(12px, env(safe-area-inset-left, 0px));
@@ -547,12 +560,12 @@
   letter-spacing: -0.04em;
 }
 
-.mini-result .badge {
+.mini-result .chip {
   height: 26px;
   font-size: 13px;
 }
 
-.mini-result .btn {
+.mini-result .button {
   margin-left: auto;
 }
 
@@ -562,9 +575,39 @@
   pointer-events: none;
 }
 
-@media (max-width: 860px) {
-  .mini-result.on {
-    display: flex;
+.mini-result:not(.on) {
+  display: none;
+}
+
+/* Al final de la página, la barra queda debajo del pie y no lo tapa */
+.footer-inner {
+  padding-bottom: 100px;
+}
+
+/* El mensaje flotante ("Probar") sube, para no tapar el porcentaje */
+body:has(.mini-result.on:not(.is-away)) .snackbar {
+  bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 960px) {
+  body:has(.mini-result.on:not(.is-away)) .snackbar {
+    bottom: calc(144px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* En la computadora va abajo a la derecha, en la columna del resultado */
+@media (min-width: 961px) {
+  .mini-result {
+    left: auto;
+    right: max(22px, calc((100% - 1076px) / 2));
+    bottom: 20px;
+    width: 400px;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1000px) {
+  .mini-result {
+    width: 360px;
   }
 }
 
@@ -590,10 +633,13 @@
 }
 
 .result-error {
-  display: grid;
+  flex-direction: column;
   gap: 4px;
-  justify-items: start;
   margin-top: 18px;
+  border-radius: var(--r-md);
+  box-shadow: none;
+  background: var(--risk-high-soft);
+  color: var(--risk-high-text);
   font-size: 14px;
 }
 
@@ -605,11 +651,18 @@
 }
 
 /* Campo que rechazó la API: el mensaje va en rojo, debajo del nombre */
-.row.has-error .row-note {
+.field.has-error .row-note {
   color: var(--risk-high-text);
 }
 
-/* Cargo total: más ancho, porque llega a miles */
-.field-num-wide {
-  width: 112px;
+/* Pantallas muy angostas: el botón "Ver resultado" no se sale de la barra */
+@media (max-width: 350px) {
+  .mini-result {
+    gap: 8px;
+    padding-left: 12px;
+  }
+
+  .mini-result .chip svg {
+    display: none;
+  }
 }

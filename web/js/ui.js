@@ -4,7 +4,7 @@
 //  - h() e icon(): crean elementos HTML e íconos.
 //  - mountRing(): el anillo con la probabilidad de abandono.
 //  - setBadge(): la etiqueta "Riesgo alto", "Riesgo medio" o "Riesgo bajo".
-//  - makeSeg(): el control segmentado, como en iOS.
+//  - segmentTag(), waffle() y tilt(): segmentos, cuadrículas y tarjetas que se inclinan.
 //  - toast(): un mensaje flotante abajo, con un botón opcional ("Deshacer").
 //  - bindTip(): el globo de ayuda que aparece al pasar por un gráfico.
 //  - saveFile(): descarga un texto como archivo (por ejemplo, un CSV).
@@ -27,7 +27,7 @@ const ICONS_URL = "img/icons.svg";
 /** El primer elemento que coincide con el selector CSS: $("#result") */
 export const $ = (selector, root = document) => root.querySelector(selector);
 
-/** Todos los elementos que coinciden, en una lista: $$(".chip") */
+/** Todos los elementos que coinciden, en una lista: $$(".toggle-button") */
 export const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 /** true si la persona pidió en su sistema que haya menos animaciones. */
@@ -92,7 +92,7 @@ export function tween(from, to, ms, fn) {
 /** Ícono de cada nivel de riesgo. */
 export const RISK_ICONS = { low: "check", medium: "alert", high: "warn" };
 
-/** Pinta la etiqueta de riesgo en un elemento con class="badge": setBadge(el, "high") */
+/** Pinta la etiqueta de riesgo en un <span class="chip chip--soft">: setBadge(el, "high") */
 export function setBadge(el, level) {
   el.dataset.risk = level;
   el.replaceChildren(icon(RISK_ICONS[level]), document.createTextNode(RISK_LEVELS[level]));
@@ -154,66 +154,55 @@ export function mountRing(box, caption = "") {
   };
 }
 
-// --- Controles -----------------------------------------------------------
+// --- Segmentos y cuadrículas -----------------------------------------------
+
+/** Color de un segmento de K-Means según su id: "var(--seg-1)" es el del id 0. */
+export const segmentColor = (id) => (id == null ? "var(--fg-3)" : `var(--seg-${(id % 4) + 1})`);
+
+/** Nombre de un segmento con su punto de color: segmentTag("Fibra en riesgo", 2) */
+export function segmentTag(name, id) {
+  return h("span", { class: "seg-name", style: `--c: ${segmentColor(id)}` }, h("i", { class: "dot", "aria-hidden": "true" }), name);
+}
 
 /**
- * Control segmentado (como en iOS), hecho con botones de radio: funciona con el teclado.
- *   const contract = makeSeg({
- *     name: "contract",
- *     label: "Contrato",                    // o labelledBy: "id-del-título"
- *     options: FIELDS.Contract.options,     // [{ value, label }, ...]
- *     value: "Month-to-month",
- *     onChange: (value) => { ... },
- *   });
- *   row.append(contract.el);
- *   contract.set("Two year");               // marca otra opción, sin llamar a onChange
- *   contract.relabel(["Mes a mes", "1 año", "2 años"]);   // cambia los textos
+ * Llena "box" (class="waffle") con una cuadrícula: de "total" cuadros, pinta los que se fueron.
+ *   waffle(box, 0.265, 200)   → 53 de 200 cuadros en carmín
  */
-export function makeSeg({ name, options, value, label, labelledBy, onChange }) {
-  const seg = h("div", {
-    class: "seg",
-    role: "radiogroup",
-    "aria-label": label,
-    "aria-labelledby": labelledBy,
-    style: `--n: ${options.length}`,
-  });
-  seg.append(h("span", { class: "seg-thumb", "aria-hidden": "true" }));
+export function waffle(box, rate, total) {
+  const on = Math.round(rate * total);
+  box.setAttribute("role", "img");
+  box.setAttribute("aria-label", `${on} de cada ${total} clientes se fueron`);
+  box.replaceChildren(...Array.from({ length: total }, (_, i) => h("i", { class: i < on ? "on" : null })));
+}
 
-  const inputs = options.map((option, i) => {
-    const id = `${name}-${i}`;
-    const input = h("input", { type: "radio", name, id, value: String(option.value) });
-    input.addEventListener("change", () => {
-      if (!input.checked) return;
-      seg.style.setProperty("--i", i);
-      onChange?.(option.value);
-    });
-    seg.append(input, h("label", { for: id, text: option.label }));
-    return input;
-  });
+/** true si hay mouse y no se pidieron menos animaciones: solo así se inclinan las tarjetas. */
+export const canTilt = matchMedia("(hover: hover) and (pointer: fine)").matches && !prefersReducedMotion;
 
-  const control = {
-    el: seg,
-    set(newValue) {
-      const i = options.findIndex((option) => String(option.value) === String(newValue));
-      if (i < 0) return;
-      inputs[i].checked = true;
-      seg.style.setProperty("--i", i);
-    },
-    relabel(labels) {
-      seg.querySelectorAll("label").forEach((el, i) => {
-        el.textContent = labels[i];
-      });
-    },
-  };
-  control.set(value);
-  return control;
+/** La tarjeta se inclina hacia el cursor. Va con el atributo data-tilt en el HTML. */
+export function tilt(card, degrees = 5) {
+  if (!canTilt) return;
+  card.addEventListener("pointermove", (event) => {
+    const box = card.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width;
+    const y = (event.clientY - box.top) / box.height;
+    card.style.setProperty("--ry", `${((x - 0.5) * 2 * degrees).toFixed(2)}deg`);
+    card.style.setProperty("--rx", `${((0.5 - y) * 2 * degrees).toFixed(2)}deg`);
+    card.style.setProperty("--mx", `${x * 100}%`);
+    card.style.setProperty("--my", `${y * 100}%`);
+    card.dataset.active = "";
+  });
+  card.addEventListener("pointerleave", () => {
+    card.style.setProperty("--rx", "0deg");
+    card.style.setProperty("--ry", "0deg");
+    delete card.dataset.active;
+  });
 }
 
 // --- Mensaje flotante ----------------------------------------------------
 
 // Se crea una sola vez, al cargar la página, para que los lectores de
 // pantalla lean cada mensaje nuevo.
-const toastEl = h("div", { class: "toast", role: "status", "aria-live": "polite" });
+const toastEl = h("div", { class: "snackbar", role: "status", "aria-live": "polite" });
 document.body.append(toastEl);
 let toastTimer;
 
@@ -266,7 +255,11 @@ export function hideTip() {
  *   bindTip(bar, () => [h("b", { text: "42.7%" }), h("span", { text: "Mes a mes" })]);
  */
 export function bindTip(el, build) {
-  el.addEventListener("pointermove", (event) => showTip(event.clientX, event.clientY, build()));
+  el.addEventListener("pointermove", (event) => {
+    const rows = build(); // null: no hay nada que mostrar en ese punto
+    if (rows) showTip(event.clientX, event.clientY, rows);
+    else hideTip();
+  });
   el.addEventListener("pointerleave", hideTip);
   el.addEventListener("focus", () => {
     const box = el.getBoundingClientRect();

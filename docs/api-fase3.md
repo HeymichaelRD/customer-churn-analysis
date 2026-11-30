@@ -140,6 +140,8 @@ Predice todos los clientes de un CSV (campo `file`), o los 7,043 del dataset con
 |---|---|
 | **Columnas** | Las del dataset original (con los seis servicios: la API calcula los conteos) **o** los 12 campos del contrato. `customerID` y `Churn` son opcionales. Las demás columnas se ignoran |
 | **Codificación** | UTF-8 (con o sin la marca que agrega Excel) y latin-1, como guarda Excel en español |
+| **Separador** | Coma, o punto y coma con decimales con coma (`89,10`), como guarda Excel en algunos equipos |
+| **Servicios** | Solo `Yes`, `No` o `No internet service`. Con otro valor, la fila sale con error |
 | **`Churn`** | `Yes`/`No` o `1`/`0`, sin importar mayúsculas. Si viene, cada fila dice si el modelo acertó |
 | **Límites** | 5 MB por archivo (si no, `413`) y 20,000 filas (si no, `400`). El archivo debe ser `.csv` |
 
@@ -213,7 +215,7 @@ Predice todos los clientes de un CSV (campo `file`), o los 7,043 del dataset con
 pytest
 ```
 
-Deben pasar **88 pruebas**. Las de esta fase cubren la carga de los modelos reales y cada una de sus protecciones, la coincidencia con el equipo de Modelos en los 7,043 clientes, `/segments`, `/model-info` (con el modelo real y con el de prueba, y que los efectos tengan sentido) y los lotes: los dos formatos, filas con error, archivos vacíos, sin columnas, que no son CSV, de más de 5 MB o guardados por Excel en latin-1.
+Deben pasar **98 pruebas**. Las de esta fase cubren la carga de los modelos reales y cada una de sus protecciones, la coincidencia con el equipo de Modelos en los 7,043 clientes, `/segments`, `/model-info` (con el modelo real y con el de prueba, y que los efectos tengan sentido) y los lotes: los dos formatos, filas con error, archivos vacíos, sin columnas, que no son CSV, de más de 5 MB o guardados por Excel en latin-1.
 
 **A mano**, con la API encendida:
 

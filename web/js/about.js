@@ -2,11 +2,12 @@
 //  Página Sobre el proyecto: el modelo que usa la API (GET /model-info).
 //  - Panel 1: el algoritmo y sus métricas, explicadas en palabras.
 //  - Panel 2: qué datos del cliente pesan más en el riesgo, en puntos de probabilidad.
+//  - Panel 3: los segmentos de K-Means y cuántos clientes tiene cada uno (GET /segments).
 // =====================================================================
 
-import { getModelInfo } from "./api.js";
+import { getModelInfo, getSegments } from "./api.js";
 import { formatNumber, formatPercent } from "./labels.js";
-import { $, h } from "./ui.js";
+import { $, h, segmentColor, segmentTag } from "./ui.js";
 
 /** "75 de cada 100" a partir de 0.7473 */
 const outOf100 = (value) => `${Math.round(value * 100)} de cada 100`;
@@ -38,10 +39,14 @@ function showModel(churn) {
   if (!items.length) parts.unshift("El modelo de prueba no trae métricas.");
   $("#m-foot").textContent = parts.join(" ");
 
-  if (!churn.demo) {
-    $("#limit-model-title").textContent = "Un umbral elegido para no dejar ir clientes";
+  if (churn.demo) {
+    $("#limit-model-title").textContent = "Modelo provisional";
+    $("#limit-model-text").textContent = "La API usa un modelo de prueba en lugar del modelo del equipo de Modelos.";
+  } else {
+    $("#limit-model-title").textContent = "Un umbral elegido con los datos";
     $("#limit-model-text").textContent =
-      `El modelo marca "se va" desde ${formatPercent(churn.threshold, 1)}: prefiere avisar de más a dejar ir a un cliente.`;
+      `El modelo marca "se va" desde ${formatPercent(churn.threshold, 1)}, el punto con mejor F1: el equilibrio entre ` +
+      "detectar a los que se van y no avisar de más. No mide cuánto cuesta cada error.";
   }
 }
 
@@ -49,7 +54,7 @@ function showModel(churn) {
 const TOP_EFFECTS = 8;
 
 /** 0.178 → "+17.8 pts"   -0.05 → "−5 pts" */
-const points = (delta) => `${delta < 0 ? "−" : "+"}${formatNumber(Math.abs(delta) * 100, 1)} pts`;
+const points = (delta) => `${delta < 0 ? "−" : "+"}${(Math.abs(delta) * 100).toFixed(1)} pts`;
 
 /** Qué pesa más: cuánto sube o baja la probabilidad al cambiar un solo dato (lo calcula la API). */
 function showEffects(effects) {
@@ -60,7 +65,7 @@ function showEffects(effects) {
     return;
   }
   const max = Math.max(...top.map((e) => Math.abs(e.delta)), 0.001);
-  const bar = (e) => h("i", { style: `width: ${(Math.abs(e.delta) / max) * 100}%` });
+  const bar = (e) => h("i", { style: `--w: ${Math.abs(e.delta) / max}` });
   chart.replaceChildren(
     ...top.flatMap((e) => {
       const up = e.delta > 0;
@@ -86,4 +91,30 @@ async function start() {
   showEffects(info.churn.effects);
 }
 
+/** El modelo de segmentación: cuántos clientes hay en cada segmento. */
+async function showSegments() {
+  let body;
+  try {
+    body = await getSegments();
+  } catch {
+    return; // sin la API, la tarjeta no se muestra
+  }
+  if (!body.segments.length) return;
+  $("#kmeans-list").replaceChildren(
+    ...[...body.segments]
+      .sort((a, b) => b.share - a.share)
+      .map((segment) =>
+        h(
+          "li",
+          { style: `--c: ${segmentColor(segment.id)}` },
+          segmentTag(segment.name, segment.id),
+          h("b", { text: `${formatNumber(segment.customers)} clientes` }),
+          h("span", { class: "bar", "aria-hidden": "true" }, h("i", { style: `width: ${segment.share * 100}%` })),
+        ),
+      ),
+  );
+  $("#kmeans").hidden = false;
+}
+
 start();
+showSegments();

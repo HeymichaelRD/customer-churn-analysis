@@ -10,11 +10,13 @@
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230071e3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 7 9 13 13 9 21 17'/%3E%3Cpolyline points='15 17 21 17 21 11'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233d3ad6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 7 9 13 13 9 21 17'/%3E%3Cpolyline points='15 17 21 17 21 11'/%3E%3C/svg%3E"
     />
     <!-- Tema claro u oscuro: va primero para que la página no parpadee -->
     <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="vendor/heroui/heroui.min.css" />
     <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/heroui-theme.css" />
     <link rel="stylesheet" href="css/index.css" />
     <script type="module" src="js/common.js"></script>
     <script type="module" src="js/index.js"></script>
@@ -61,186 +63,150 @@
     </div>
 
     <main id="main" class="page" tabindex="-1">
-      <div class="wrap hero">
-        <p class="eyebrow">Proyecto final · Técnico en Ciencia de Datos · Talendig</p>
-        <h1 class="display">¿Qué clientes están a punto de irse?</h1>
-        <p class="lead">
-          Un modelo de Machine Learning, entrenado con los datos de 7,043 clientes de una empresa de telecomunicaciones,
-          estima el riesgo de que cada uno se vaya y sugiere cómo retenerlo.
-        </p>
-        <div class="cta-row">
-          <a class="btn btn-primary" href="predict.html">Predecir un cliente</a>
-          <a class="link-more" href="batch.html">
-            Analizar una lista de clientes
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
-          </a>
-        </div>
-      </div>
+      <div class="wrap">
+        <!-- Portada con un cliente real: GET /samples, POST /predict y POST /recommendations. -->
+        <section class="hero" aria-labelledby="hero-title">
+          <p class="eyebrow">Proyecto final · Técnico en Ciencia de Datos · Talendig</p>
+          <h1 id="hero-title">¿Qué clientes están a punto de irse?</h1>
+          <p class="lead">
+            Un modelo de Machine Learning, entrenado con los datos de 7,043 clientes de una empresa de
+            telecomunicaciones, estima el riesgo de que cada uno se vaya y sugiere cómo retenerlo.
+          </p>
+          <div class="hero-actions">
+            <a class="button button--primary button--lg" href="predict.html">Predecir un cliente</a>
+            <a class="button button--tertiary button--lg" href="batch.html">¿A quién llamar esta semana?</a>
+          </div>
+        </section>
 
-      <div class="wrap hero-stage">
-        <!-- js/index.js la llena con los clientes de GET /samples, POST /predict y POST /recommendations. -->
-        <article class="showcase" id="showcase" aria-live="polite" aria-label="Cliente de ejemplo">
-          <div class="showcase-meta">
-            <span class="showcase-id" id="sc-id">—</span>
-            <b class="showcase-name" id="sc-name">Cargando un cliente real…</b>
-            <ul class="facts" id="sc-facts"></ul>
-          </div>
-          <div class="ring-box" id="sc-ring"></div>
-          <div class="showcase-side">
-            <span><span class="badge" id="sc-badge" hidden></span></span>
-            <div>
-              <p class="caption">Ingreso en riesgo</p>
-              <p class="money-big" id="sc-money">—</p>
+        <div class="hero-stage" id="hero-stage">
+          <article class="card card--default showcase" id="showcase" aria-label="Cliente de ejemplo">
+            <div class="showcase-meta">
+              <p class="tile-label">Cliente del dataset</p>
+              <h2 class="showcase-name" id="sc-id">Cliente de ejemplo</h2>
+              <ul class="facts" id="sc-facts"></ul>
             </div>
-            <div class="mini-rec" id="sc-rec" hidden>
-              <b id="sc-rec-name"></b>
-              <span id="sc-rec-effect"></span>
-            </div>
-          </div>
-        </article>
-        <div class="showcase-dots" id="sc-dots" role="group" aria-label="Elegir cliente de ejemplo"></div>
-        <p class="showcase-note caption" id="sc-note">Clientes reales del dataset. Cambia cada 5 segundos.</p>
-      </div>
-
-      <div class="wrap section">
-        <div class="section-head">
-          <p class="eyebrow eyebrow-accent">El problema</p>
-          <h2 class="h2">Uno de cada cuatro clientes se fue en el último mes.</h2>
-        </div>
-        <!-- Cifras del dataset original. js/index.js las actualiza con GET /insights. -->
-        <div class="stats" id="stats">
-          <div class="stat">
-            <span class="stat-value" data-count="rate">26.5%</span>
-            <p>de los clientes <b>se dio de baja</b> en el último mes.</p>
-          </div>
-          <div class="stat">
-            <span class="stat-value" data-count="lost">US$139,131</span>
-            <p>al mes se fueron con ellos: <b id="lost-share">el 30.5% de los ingresos</b>.</p>
-          </div>
-          <div class="stat">
-            <span class="stat-value is-alert" data-count="segment">70.2%</span>
-            <p>se va en el grupo más riesgoso: <b>mes a mes, fibra óptica y un año o menos</b> como cliente.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="wrap section">
-        <div class="section-head">
-          <p class="eyebrow eyebrow-accent">Cómo funciona</p>
-          <h2 class="h2">Del dato a la decisión, en tres pasos.</h2>
-        </div>
-        <ol class="steps">
-          <li class="step">
-            <span class="step-n">1</span>
-            <h3 class="h3">Describe al cliente</h3>
-            <p>Contrato, servicios, antigüedad y cargos. O carga un cliente real del dataset con un clic.</p>
-          </li>
-          <li class="step">
-            <span class="step-n">2</span>
-            <h3 class="h3">El modelo estima el riesgo</h3>
-            <p>Una probabilidad de 0 a 100% y un nivel: bajo, medio o alto.</p>
-          </li>
-          <li class="step">
-            <span class="step-n">3</span>
-            <h3 class="h3">Actúa a tiempo</h3>
-            <p>Cuánto ingreso está en juego y qué acciones bajan más el riesgo.</p>
-          </li>
-        </ol>
-      </div>
-
-      <div class="wrap section">
-        <div class="section-head">
-          <p class="eyebrow eyebrow-accent">Explora</p>
-          <h2 class="h2">Todo el proyecto, en cuatro páginas.</h2>
-        </div>
-        <div class="bento">
-          <a class="tile" href="predict.html">
-            <div class="tile-copy">
-              <h3 class="h3">Un cliente, en segundos.</h3>
-              <p>Cambia un dato y el riesgo se recalcula al instante. Funciona también como simulador.</p>
-              <span class="link-more">
-                Predecir
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
-              </span>
-            </div>
-            <!-- js/index.js: la predicción del cliente de ejemplo de alto riesgo -->
-            <div class="tile-art center">
-              <div class="ring-box" id="tile-ring" style="--ring: 150px"></div>
-            </div>
-          </a>
-          <a class="tile" href="batch.html">
-            <div class="tile-copy">
-              <h3 class="h3">¿A quién llamar esta semana?</h3>
-              <p>Sube una lista y obtén a tus clientes ordenados por riesgo, con el dinero en juego.</p>
-              <span class="link-more">
-                Por lotes
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
-              </span>
-            </div>
-            <!-- js/index.js: los 3 clientes con más riesgo del dataset (top_risk de GET /insights) -->
-            <div class="tile-art">
-              <div class="art-list" id="top-risk">
-                <div class="art-row"><code>—</code><span>Cargando…</span><b></b></div>
+            <div class="ring-box" id="sc-ring"></div>
+            <div class="showcase-side">
+              <div class="showcase-tags">
+                <span class="chip chip--soft" id="sc-badge"></span>
+                <span id="sc-seg"></span>
               </div>
-            </div>
-          </a>
-          <a class="tile" href="insights.html">
-            <div class="tile-copy">
-              <h3 class="h3">Qué tienen en común los que se van.</h3>
-              <p>Gráficos interactivos del análisis exploratorio, con el hallazgo explicado en una frase.</p>
-              <span class="link-more">
-                Hallazgos
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
-              </span>
-            </div>
-            <!-- Tasa de abandono por contrato. El ancho de cada barra es la tasa ÷ 50%.
-                 js/index.js la actualiza con GET /insights. -->
-            <div class="tile-art">
-              <div class="art-bars" id="contract-bars">
-                <div class="art-bar">
-                  <span>Mes a mes</span>
-                  <span><i style="width: 85.4%"></i></span>
-                  <b class="num">42.7%</b>
-                </div>
-                <div class="art-bar">
-                  <span>Un año</span>
-                  <span><i style="width: 22.5%"></i></span>
-                  <b class="num">11.3%</b>
-                </div>
-                <div class="art-bar">
-                  <span>Dos años</span>
-                  <span><i style="width: 5.7%"></i></span>
-                  <b class="num">2.8%</b>
-                </div>
+              <div>
+                <p class="tile-label">Ingreso en riesgo</p>
+                <p class="money-big" id="sc-money">—</p>
               </div>
-            </div>
-          </a>
-          <a class="tile" href="about.html">
-            <div class="tile-copy">
-              <h3 class="h3">Cinco equipos, un proyecto.</h3>
-              <p>Cómo se hizo, qué modelo usa la aplicación y qué límites tiene.</p>
-              <span class="link-more">
-                Sobre el proyecto
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
-              </span>
-            </div>
-            <div class="tile-art">
-              <div class="art-flow">
-                <span>Datos</span>
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
-                <span>Limpieza</span>
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
-                <span>EDA</span>
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
-                <span>Modelo</span>
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
-                <span>API</span>
-                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
-                <span>Web</span>
+              <div class="showcase-rec">
+                <span class="tile-label">Mejor acción</span>
+                <b id="sc-rec-name">—</b>
+                <span id="sc-rec-effect"></span>
               </div>
+              <a class="button button--secondary button--sm" id="sc-open" href="predict.html">Abrir en Predecir</a>
             </div>
-          </a>
+          </article>
+          <p class="sr-only" id="sc-status" role="status"></p>
+          <div class="showcase-dots" id="sc-dots" role="group" aria-label="Elegir cliente de ejemplo"></div>
+          <p class="showcase-note caption" id="sc-note">Clientes reales del dataset. Elige uno para dejarlo fijo.</p>
         </div>
+
+        <section class="problem" aria-labelledby="problem-title">
+          <div class="problem-head">
+            <p class="eyebrow eyebrow-accent">El problema</p>
+            <h2 class="h2" id="problem-title">Uno de cada cuatro clientes se fue en el último mes</h2>
+          </div>
+          <!-- Mosaico con las cifras. Están escritas aquí; js/index.js las actualiza con GET /insights. -->
+          <div class="bento">
+            <figure class="card card--default tile tile-matrix">
+              <div class="matrix-head">
+                <span class="tile-label" id="matrix-title">Cada cuadro es un cliente, de mayor a menor riesgo</span>
+                <div class="matrix-mode" id="matrix-mode"></div>
+              </div>
+              <!-- js/index.js dibuja los 7,043 clientes con POST /predict/batch?source=dataset -->
+              <div class="matrix-wrap">
+                <canvas id="matrix" role="img" aria-label="Los 7,043 clientes como cuadros de color, de mayor a menor riesgo"></canvas>
+                <p class="matrix-note" id="matrix-note">Cargando los 7,043 clientes…</p>
+              </div>
+              <figcaption class="legend" id="matrix-legend"></figcaption>
+            </figure>
+            <article class="card card--default tile" data-tilt>
+              <h3 class="tile-label">Tasa de abandono</h3>
+              <div>
+                <b class="big hot" data-count="rate">26.5%</b>
+                <p data-count="churned">1,869 de 7,043 clientes</p>
+              </div>
+              <div class="waffle" id="rate-waffle"></div>
+            </article>
+            <article class="card card--default tile" data-tilt>
+              <h3 class="tile-label">Ingreso que se fue</h3>
+              <div>
+                <b class="big" data-count="lost">US$139,131</b>
+                <p data-count="lost-share">al mes: el 30.5% de lo que factura la empresa</p>
+              </div>
+              <div class="split" id="lost-split" aria-hidden="true"><i style="flex: 0.305"></i><i style="flex: 0.695"></i></div>
+            </article>
+            <article class="card card--default tile" data-tilt>
+              <h3 class="tile-label">El grupo crítico</h3>
+              <div>
+                <b class="big hot" data-count="hot">70.2%</b>
+                <p data-count="hot-size">se va entre los 916 clientes que cumplen las tres:</p>
+              </div>
+              <div class="tags"><span>Mes a mes</span><span>Fibra óptica</span><span>≤ 12 meses</span></div>
+            </article>
+            <article class="card card--default tile" data-tilt>
+              <h3 class="tile-label">Abandono por contrato</h3>
+              <div class="minibars" id="contract-bars">
+                <div class="minibar"><span>Mes a mes</span><span class="t"><i class="up" style="width: 100%"></i></span><b>42.7%</b></div>
+                <div class="minibar"><span>Un año</span><span class="t"><i style="width: 26.4%"></i></span><b>11.3%</b></div>
+                <div class="minibar"><span>Dos años</span><span class="t"><i style="width: 6.6%"></i></span><b>2.8%</b></div>
+              </div>
+              <p>Con dos años de contrato, casi nadie se va.</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="how" aria-labelledby="how-title">
+          <div class="how-head">
+            <p class="eyebrow eyebrow-accent">Cómo funciona</p>
+            <h2 class="h2" id="how-title">De un cliente a una llamada, en tres pasos</h2>
+          </div>
+          <article class="card card--default step-card" style="--i: 0">
+            <div class="step-copy">
+              <span class="step-num">01 / 03</span>
+              <h3>Describe al cliente</h3>
+              <p>Contrato, antigüedad, servicios y forma de pago. O carga uno real del dataset con un clic.</p>
+              <a class="button button--tertiary" href="predict.html">Abrir el formulario</a>
+            </div>
+            <div class="mini-stage" aria-hidden="true"><div class="mini" id="mini-1"></div></div>
+          </article>
+          <article class="card card--default step-card" style="--i: 1">
+            <div class="step-copy">
+              <span class="step-num">02 / 03</span>
+              <h3>El modelo estima el riesgo</h3>
+              <p>Probabilidad de abandono, nivel de riesgo, cuánto dinero está en juego y a qué segmento pertenece.</p>
+              <a class="button button--tertiary" href="insights.html#segments-section">Ver los segmentos</a>
+            </div>
+            <div class="mini-stage" aria-hidden="true"><div class="mini" id="mini-2"></div></div>
+          </article>
+          <article class="card card--default step-card" style="--i: 2">
+            <div class="step-copy">
+              <span class="step-num">03 / 03</span>
+              <h3>Decide qué hacer</h3>
+              <p>Las acciones que más bajan su riesgo, ordenadas. Pruébalas en el simulador y deshazlas si no convencen.</p>
+              <a class="button button--primary" href="batch.html">Ver a quién llamar</a>
+            </div>
+            <div class="mini-stage" aria-hidden="true"><div class="mini" id="mini-3"></div></div>
+          </article>
+        </section>
+
+        <a class="card card--default closing" href="about.html">
+          <div class="closing-copy">
+            <span class="tile-label">Sobre el proyecto</span>
+            <h2 class="h3">Cinco equipos, un proyecto.</h2>
+            <p>Cómo se hizo, qué modelos usa la aplicación y qué límites tienen.</p>
+          </div>
+          <div class="closing-flow" aria-hidden="true">
+            <span>Datos</span><span>Limpieza</span><span>EDA</span><span>Segmentos</span><span>Modelo</span><span>API</span><span>Web</span>
+          </div>
+        </a>
       </div>
     </main>
 

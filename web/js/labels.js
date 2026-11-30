@@ -145,6 +145,13 @@ export function valueLabel(field, value) {
   return option ? option.label : String(value);
 }
 
+/**
+ * La descripción de un segmento (la escribe el equipo de Modelos), con la moneda y los
+ * porcentajes como en el resto de la página: "$85.30" → "US$85.30", "100.0%" → "100%".
+ */
+export const segmentText = (description) =>
+  description.replace(/(?<!US)\$/g, "US$").replace(/(\d)\.0%/g, "$1%");
+
 // --- Formato de números (estilo de República Dominicana) ----------------
 // El segundo valor, opcional, es la cantidad de decimales.
 const LOCALE = "es-DO";
@@ -159,7 +166,7 @@ function numberFormat(options) {
 
 /** formatPercent(0.265) → "26.5%"   formatPercent(0.79, 0) → "79%" */
 export const formatPercent = (value, decimals = 1) =>
-  numberFormat({ style: "percent", maximumFractionDigits: decimals }).format(value);
+  numberFormat({ style: "percent", minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
 
 /** formatMoney(139130.85) → "US$139,130.85"   formatMoney(139130.85, 0) → "US$139,131" */
 export const formatMoney = (value, decimals = 2) =>

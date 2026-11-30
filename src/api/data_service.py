@@ -45,6 +45,10 @@ FORM_FIELDS = [
 # Rangos de antigüedad (meses), con su texto
 TENURE_BANDS = [(0, 12, "Hasta 12 meses"), (13, 24, "13 a 24 meses"), (25, 48, "25 a 48 meses"), (49, 72, "49 a 72 meses")]
 
+# Sin internet no se pueden contratar los servicios de seguridad y soporte: van en su propio
+# grupo, para no mezclarlos con los que tienen internet y no contrataron ninguno.
+NO_INTERNET = -1
+
 # Textos en español de los valores del dataset (los mismos de web/js/labels.js)
 VALUE_LABELS = {
     "Contract": {"Month-to-month": "Mes a mes", "One year": "Un año", "Two year": "Dos años"},
@@ -57,7 +61,14 @@ VALUE_LABELS = {
     },
     "PaperlessBilling": {"Yes": "Con factura electrónica", "No": "Con factura en papel"},
     "SeniorCitizen": {1: "Adultos mayores", 0: "Menores de 65 años"},
-    "SecuritySupportCount": {0: "Ninguno", 1: "1 servicio", 2: "2 servicios", 3: "3 servicios", 4: "4 servicios"},
+    "SecurityLevel": {
+        0: "Con internet, ninguno",
+        1: "1 servicio",
+        2: "2 servicios",
+        3: "3 servicios",
+        4: "4 servicios",
+        NO_INTERNET: "Sin internet",
+    },
     "TenureBand": {label: label for _, _, label in TENURE_BANDS},
 }
 
@@ -67,7 +78,7 @@ DIMENSIONS = [
     ("TenureBand", "Antigüedad"),
     ("InternetService", "Internet"),
     ("PaymentMethod", "Método de pago"),
-    ("SecuritySupportCount", "Seguridad y soporte"),
+    ("SecurityLevel", "Seguridad y soporte"),
     ("PaperlessBilling", "Factura"),
     ("SeniorCitizen", "Edad"),
 ]
@@ -98,6 +109,7 @@ def _load_dataset():
         df["TotalCharges"] = pd.to_numeric(df["TotalCharges"], errors="coerce").fillna(0.0)
     df = model_service.add_service_counts(df)
     df["TenureBand"] = df["tenure"].map(_tenure_band)
+    df["SecurityLevel"] = df["SecuritySupportCount"].where(df["InternetService"] != "No", NO_INTERNET)
     df["churned"] = df["Churn"] == "Yes"
 
     results = model_service.predict_many(df[model_service.FIELD_NAMES].to_dict("records"))

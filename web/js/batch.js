@@ -3,16 +3,21 @@
 //  - Se elige o se suelta un archivo (o se usa el dataset completo) y se
 //    envía a POST /predict/batch.
 //  - Muestra 4 cifras, una barra con los clientes por nivel de riesgo y la
-//    tabla ordenada por riesgo, con filtro, buscador y descarga en CSV.
+//    tabla ordenada por riesgo, con filtros, buscador y descarga en CSV.
 //  - Cada fila abre al cliente en Predecir (predict.html#cliente=...).
 // =====================================================================
 
-import { predictBatch, predictDataset } from "./api.js";
+import { getSegments, predictBatch, predictDataset } from "./api.js";
+import { makeMeter, makeSegmented, makeSelect } from "./heroui.js";
 import { RISK_LEVELS, formatMoney, formatNumber, formatPercent } from "./labels.js";
-import { $, bindTip, h, icon, makeSeg, saveFile, setBadge, toast, tween } from "./ui.js";
+import { $, bindTip, h, icon, prefersReducedMotion, saveFile, segmentTag, setBadge, toast, tween } from "./ui.js";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const PAGE_SIZE = 50;
+const DATASET_SOURCE = "Dataset completo"; // el "source" que responde la API con ?source=dataset
+
+// Marca UTF-8 al principio del archivo: sin ella, Excel muestra mal las tildes.
+const BOM = "\uFEFF";
 
 // Plantilla: los 12 campos del contrato, más customerID (opcional) y un cliente de ejemplo.
 const TEMPLATE =
@@ -22,8 +27,15 @@ const TEMPLATE =
 
 let data = null; // la respuesta de la API
 let level = "all"; // filtro por nivel de riesgo
+let segment = ""; // filtro por segmento; "" = todos
 let query = ""; // texto del buscador
 let shown = PAGE_SIZE; // filas visibles
+
+// El color de cada segmento sale de su id, que está en GET /segments.
+let segmentIds = new Map();
+const segmentsReady = getSegments()
+  .then((body) => (segmentIds = new Map(body.segments.map((s) => [s.name, s.id]))))
+  .catch(() => {}); // sin los ids, los segmentos salen en gris
 
 // --- Enviar el archivo ---------------------------------------------------
 
@@ -50,7 +62,7 @@ async function run(label, call) {
   showError("");
   setBusy(label);
   try {
-    data = await call();
+    [data] = await Promise.all([call(), segmentsReady]);
   } catch (error) {
     setBusy(null);
     showError(error.message);
@@ -60,11 +72,14 @@ async function run(label, call) {
   setBusy(null);
   level = "all";
   query = "";
+  segment = "";
   $("#search").value = "";
-  filter.set("all");
+  riskFilter.set("all");
+  buildSegmentFilter();
   showResults();
-  toast(`Listo: ${formatNumber(data.summary.predicted)} clientes analizados.`);
-  $("#batch-results").scrollIntoView({ behavior: "smooth", block: "start" });
+  const count = data.summary.predicted;
+  toast(count === 1 ? "Listo: 1 cliente analizado." : `Listo: ${formatNumber(count)} clientes analizados.`);
+  $("#batch-results").scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
 }
 
 function sendFile(file) {
@@ -83,15 +98,24 @@ function sendFile(file) {
 // --- Resultados -----------------------------------------------------------
 
 function tile(label, value, note) {
-  return h("div", { class: "tile-stat" }, h("span", { text: label }), h("b", { text: value }), h("small", { text: note }));
+  return h(
+    "div",
+    { class: "card card--default tile-stat" },
+    h("span", { class: "tile-label", text: label }),
+    h("b", { text: value }),
+    h("small", { text: note }),
+  );
 }
 
 function showSummary() {
   const { summary } = data;
+  // Con el dataset, muchos clientes son los mismos con los que se entrenó el modelo.
+  const accuracyNote =
+    data.source === DATASET_SOURCE ? "incluye clientes con los que se entrenó" : "comparado con lo que pasó de verdad";
   const accuracy =
     summary.accuracy === null
       ? tile("Riesgo promedio", formatPercent(summary.avg_probability ?? 0, 0), "probabilidad media de abandono")
-      : tile("Acierto del modelo", formatPercent(summary.accuracy, 1), "comparado con lo que pasó de verdad");
+      : tile("Acierto del modelo", formatPercent(summary.accuracy, 1), accuracyNote);
   $("#tiles").replaceChildren(
     tile(
       "Clientes analizados",
@@ -138,7 +162,9 @@ function visibleRows() {
   const text = query.trim().toLowerCase();
   return data.results.filter(
     (r) =>
-      (level === "all" || r.risk_level === level) && (!text || (r.id ?? `fila ${r.row}`).toLowerCase().includes(text)),
+      (level === "all" || r.risk_level === level) &&
+      (!segment || r.segment === segment) &&
+      (!text || (r.id ?? `fila ${r.row}`).toLowerCase().includes(text)),
   );
 }
 
@@ -169,12 +195,12 @@ function drawTable() {
   $("#rows").replaceChildren(
     ...page.map((result, i) => {
       const link = predictLink(result);
-      const badge = h("span", { class: "badge" });
+      const badge = h("span", { class: "chip chip--soft" });
       setBadge(badge, result.risk_level);
       const tr = h(
         "tr",
         { onclick: (event) => event.target.closest("a, button") || location.assign(link) },
-        h("td", { class: "rank", text: String(i + 1) }),
+        h("td", { class: "rank r", text: String(i + 1) }),
         h("td", {}, h("a", { class: "id-btn", href: link, text: result.id ?? `Fila ${result.row}` })),
         h(
           "td",
@@ -182,25 +208,27 @@ function drawTable() {
           h(
             "span",
             { class: "prob-cell" },
-            h("span", { class: "bar-mini" }, h("i", { style: `width: ${result.probability * 100}%` })),
             h("b", { text: formatPercent(result.probability, 0) }),
+            makeMeter(result.probability, { risk: result.risk_level }),
             badge,
           ),
         ),
-        h("td", { text: result.segment ?? "—" }),
-        h("td", { class: "num", text: formatMoney(result.MonthlyCharges) }),
-        h("td", { class: "num", text: formatMoney(result.revenue_at_risk) }),
+        h("td", {}, result.segment ? segmentTag(result.segment, segmentIds.get(result.segment)) : "—"),
+        h("td", { class: "r", text: formatMoney(result.MonthlyCharges) }),
+        h("td", { class: "r strong", text: formatMoney(result.revenue_at_risk) }),
         realCell(result),
       );
       return tr;
     }),
   );
   if (rows.length === 0) {
-    $("#rows").append(h("tr", {}, h("td", { colspan: "7", class: "muted", text: "Ningún cliente coincide con el filtro." })));
+    $("#rows").append(h("tr", { class: "no-rows" }, h("td", { colspan: "7", class: "muted", text: "Ningún cliente coincide con el filtro." })));
   }
   $("#table-count").textContent =
-    `Mostrando ${formatNumber(page.length)} de ${formatNumber(rows.length)} clientes` +
-    (rows.length !== data.results.length ? ` (${formatNumber(data.results.length)} en total)` : "");
+    rows.length === 0
+      ? `0 de ${formatNumber(data.results.length)} clientes`
+      : `Mostrando ${formatNumber(page.length)} de ${formatNumber(rows.length)} ${rows.length === 1 ? "cliente" : "clientes"}` +
+        (rows.length !== data.results.length ? ` (${formatNumber(data.results.length)} en total)` : "");
   const more = $("#more");
   more.hidden = page.length >= rows.length;
   more.textContent = `Ver ${formatNumber(Math.min(PAGE_SIZE, rows.length - page.length))} más`;
@@ -215,7 +243,7 @@ function showErrors() {
     total === 1 ? "1 fila no se pudo analizar" : `${formatNumber(total)} filas no se pudieron analizar`;
   $("#errors-list").replaceChildren(
     ...data.errors.map((e) => h("li", { text: `Fila ${e.row}: ${e.error}` })),
-    total > data.errors.length ? h("li", { text: `…y ${formatNumber(total - data.errors.length)} más.` }) : null,
+    ...(total > data.errors.length ? [h("li", { text: `…y ${formatNumber(total - data.errors.length)} más.` })] : []),
   );
 }
 
@@ -251,7 +279,7 @@ function download() {
       .map(csvCell)
       .join(","),
   );
-  saveFile("resultados_churn.csv", [header.join(","), ...lines].join("\n") + "\n");
+  saveFile("resultados_churn.csv", BOM + [header.join(","), ...lines].join("\n") + "\n");
 }
 
 // --- Controles --------------------------------------------------------------
@@ -263,7 +291,7 @@ fileInput.addEventListener("change", () => {
   fileInput.value = ""; // así se puede volver a elegir el mismo archivo
 });
 $("#use-dataset").addEventListener("click", () => run("Analizando los 7,043 clientes del dataset…", predictDataset));
-$("#template").addEventListener("click", () => saveFile("plantilla_clientes.csv", TEMPLATE));
+$("#template").addEventListener("click", () => saveFile("plantilla_clientes.csv", BOM + TEMPLATE));
 $("#download").addEventListener("click", download);
 $("#more").addEventListener("click", () => {
   shown += PAGE_SIZE;
@@ -282,7 +310,7 @@ drop.addEventListener("drop", (event) => {
   sendFile(event.dataTransfer.files[0]);
 });
 
-const filter = makeSeg({
+const riskFilter = makeSegmented({
   name: "risk-filter",
   label: "Filtrar por nivel de riesgo",
   options: [
@@ -291,14 +319,31 @@ const filter = makeSeg({
     { value: "medium", label: "Medio" },
     { value: "low", label: "Bajo" },
   ],
-  value: "all",
   onChange: (value) => {
     level = value;
     shown = PAGE_SIZE;
     drawTable();
   },
 });
-$("#filter-slot").append(filter.el);
+riskFilter.set("all");
+$("#filter-slot").append(riskFilter.el);
+
+/** Lista con los segmentos que trae el resultado. */
+function buildSegmentFilter() {
+  const names = [...new Set(data.results.map((r) => r.segment).filter(Boolean))].sort();
+  const select = makeSelect({
+    id: "segment-filter",
+    label: "Filtrar por segmento",
+    options: [{ value: "", label: "Todos los segmentos" }, ...names.map((name) => ({ value: name, label: name }))],
+    onChange: (value) => {
+      segment = value;
+      shown = PAGE_SIZE;
+      drawTable();
+    },
+  });
+  $("#segment-slot").replaceChildren(select.el);
+  $("#segment-slot").hidden = names.length < 2;
+}
 
 let searchTimer;
 $("#search").addEventListener("input", (event) => {

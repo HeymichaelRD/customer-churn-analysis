@@ -1,0 +1,534 @@
+/* =====================================================================
+   Conecta HeroUI (vendor/heroui/heroui.min.css) con nuestro diseño.
+
+   Orden en el <head>: heroui.min.css, base.css, heroui-theme.css y la hoja
+   de la página. Las reglas de HeroUI van dentro de capas (@layer), así que
+   las nuestras siempre ganan, sin !important.
+
+   También están aquí el fondo, las fuentes, la navegación flotante y las
+   piezas del prototipo que usan varias páginas (cuadrícula de 100, etiquetas
+   de segmento, tarjetas que se inclinan).
+   ===================================================================== */
+
+/* --- Fuentes del prototipo ------------------------------------------------
+   Guardadas en web/fonts/, con su licencia (OFL-*.txt). */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("../fonts/bricolage-grotesque-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("../fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+
+/* --- Variables de HeroUI ----------------------------------------------------
+   Apuntan a las de base.css, que ya cambian solas en el modo oscuro. Las que
+   se llaman igual (--accent, --accent-hover, --accent-soft y --surface) no
+   hacen falta aquí. */
+:root {
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --muted: var(--fg-2);
+  --default: var(--fill);
+  --default-hover: var(--fill-2);
+  --default-foreground: var(--fg);
+  --accent-foreground: var(--on-accent);
+  --accent-soft-foreground: var(--accent-text);
+  --accent-soft-hover: color-mix(in srgb, var(--accent) 18%, transparent);
+  --success: var(--risk-low);
+  --success-soft: var(--risk-low-soft);
+  --success-soft-foreground: var(--risk-low-text);
+  --warning: var(--risk-medium);
+  --warning-soft: var(--risk-medium-soft);
+  --warning-soft-foreground: var(--risk-medium-text);
+  --danger: var(--risk-high);
+  --danger-soft: var(--risk-high-soft);
+  --danger-soft-foreground: var(--risk-high-text);
+  --surface-secondary: var(--surface-2);
+  --surface-tertiary: var(--fill);
+  --surface-shadow: var(--shadow-card);
+  --segment: var(--seg-thumb);
+  --segment-foreground: var(--fg);
+  --border: var(--hairline);
+  --separator: var(--hairline);
+  --field-background: var(--fill);
+  --field-foreground: var(--fg);
+  --field-placeholder: var(--fg-3);
+  --field-shadow: none;
+  --focus: var(--accent);
+  --radius: 0.625rem;
+
+  --font-display: "Bricolage Grotesque", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-text: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Consolas, "Liberation Mono", monospace;
+  --nav-h: 56px;
+}
+
+/* --- Fondo, títulos y navegación flotante (del prototipo) ------------------ */
+body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--page-grid) 1px, transparent 1px), linear-gradient(90deg, var(--page-grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.title {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.eyebrow-accent {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nav {
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  margin-top: 10px;
+  border: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* La píldora mide lo mismo que el contenido: el margen hace lo que hacía el relleno de .wrap */
+.nav-inner {
+  width: calc(100% - 32px);
+  max-width: 1076px;
+  padding: 0 10px 0 18px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--nav-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: var(--shadow-card);
+}
+
+.nav-links a[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* --- HeroUI con nuestros niveles de riesgo ---------------------------------
+   Uso: <span class="chip chip--soft chip--lg" data-risk="high">…</span>
+   setBadge() de js/ui.js pone data-risk, el ícono y el texto. */
+.chip[data-risk] {
+  --chip-bg: var(--risk-soft);
+  --chip-fg: var(--risk-text);
+  gap: 5px;
+  font-weight: 600;
+}
+
+.chip {
+  white-space: nowrap;
+}
+
+.chip svg {
+  width: 15px;
+  height: 15px;
+}
+
+.meter[data-risk] {
+  --meter-fill: var(--risk);
+}
+
+/* base.css le pone a todo <button> la letra y el color de la página: se les devuelven los de HeroUI */
+.button,
+.toggle-button {
+  border: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.button {
+  color: var(--button-fg);
+}
+
+.button:hover {
+  text-decoration: none;
+}
+
+.button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.toggle-button {
+  color: var(--toggle-button-fg);
+}
+
+.toggle-button[data-selected="true"] {
+  color: var(--toggle-button-fg-selected);
+  font-weight: 600;
+}
+
+/* HeroUI cambia cómo se colocan los <sup>: el "%" del anillo se queda como estaba */
+.ring-value sup {
+  position: static;
+  vertical-align: super;
+}
+
+.card {
+  min-width: 0;
+}
+
+/* El foco del teclado: HeroUI lo marca con React; aquí, con el de base.css */
+.toggle-button:focus-visible,
+.button:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* --- Interruptor, control segmentado y deslizador (js/heroui.js) -----------
+   El control real es un <input> transparente encima del dibujo de HeroUI:
+   así funcionan el teclado, el celular y los lectores de pantalla. */
+.switch {
+  position: relative;
+  flex: none;
+}
+
+.switch > input {
+  position: absolute;
+  inset: -8px;
+  z-index: 1;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch > input:disabled {
+  cursor: not-allowed;
+}
+
+/* Apagado: gris más fuerte que el de HeroUI, para que se distinga del fondo */
+.switch {
+  --switch-control-bg: color-mix(in srgb, var(--fg-3) 45%, transparent);
+}
+
+.switch__thumb {
+  background: #fff;
+}
+
+.switch:has(input:focus-visible) .switch__control,
+.slider__track:has(input:focus-visible) .slider__thumb,
+.tabs__tab:has(input:focus-visible) {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.segmented {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: 100%;
+  padding: 3px;
+}
+
+.segmented .tabs__tab {
+  min-width: 0;
+  padding-inline: 6px;
+}
+
+.segmented .tabs__tab:has(input:checked) {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.segmented .tabs__tab > span {
+  padding-inline: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.segmented .tabs__tab input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented .tabs__indicator {
+  z-index: 0;
+  top: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--n));
+  height: calc(100% - 6px);
+  translate: calc(100% * var(--i, 0)) 0;
+}
+
+.slider__track > input {
+  position: absolute;
+  z-index: 3;
+  top: -8px;
+  bottom: -8px;
+  left: -12px;
+  width: calc(100% + 24px);
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+}
+
+.slider__track > input:active {
+  cursor: grabbing;
+}
+
+.slider__fill {
+  inset: 0 auto 0 0;
+  width: var(--pct);
+}
+
+.slider__track {
+  /* La parte de la izquierda, antes de la perilla, también va en el color de acento */
+  border-left-color: var(--accent) !important;
+}
+
+.slider__thumb {
+  left: var(--pct);
+  translate: -50% -50%;
+}
+
+.slider__thumb::after {
+  background: #fff;
+}
+
+/* --- Número con botones − y + ---------------------------------------------- */
+.number-field__group {
+  width: 168px;
+  background: var(--fill);
+}
+
+.number-field__input {
+  width: 100%;
+  text-align: center;
+  color: var(--fg);
+}
+
+.number-field__input:focus-visible {
+  outline: none;
+}
+
+.number-field__group:has(input:focus-visible) {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.number-field__input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}
+
+.number-field__input {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.number-field__increment-button,
+.number-field__decrement-button {
+  border-block: 0;
+  font-size: 18px;
+  color: var(--fg-2);
+}
+
+.number-field__decrement-button {
+  border-left: 0;
+}
+
+.number-field__increment-button {
+  border-right: 0;
+}
+
+/* --- Lista desplegable: un <select> del navegador con el estilo de HeroUI -- */
+.native-select {
+  position: relative;
+  display: block;
+}
+
+.native-select .select__trigger {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  padding-right: 34px;
+  border: 0;
+  background: var(--fill);
+  color: var(--fg);
+  text-overflow: ellipsis;
+}
+
+.native-select .select__trigger:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.native-select option {
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.native-select svg {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  translate: 0 -50%;
+  color: var(--fg-3);
+  pointer-events: none;
+}
+
+/* Mensaje de error: <div class="alert alert--danger error-box" role="alert"> */
+.error-box {
+  background: var(--risk-high-soft);
+  box-shadow: none;
+  color: var(--risk-high-text);
+  font-size: 15px;
+}
+
+/* --- Piezas del prototipo que usan varias páginas --------------------------- */
+/* Rótulo pequeño de una tarjeta */
+.tile-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+/* Nombre de un segmento con su color: segmentTag() de js/ui.js */
+.seg-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  vertical-align: middle;
+}
+
+.seg-name .dot {
+  background: var(--c);
+}
+
+/* Cuadrícula en la que cada cuadro es un cliente: waffle() de js/ui.js */
+.waffle {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 20), minmax(0, 1fr));
+  gap: 2px;
+}
+
+.waffle i {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--viz-mid);
+}
+
+.waffle i.on {
+  background: var(--viz-up);
+}
+
+/* Tarjeta que se inclina hacia el cursor: tilt() de js/ui.js */
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 0.6s var(--ease),
+    box-shadow 0.3s;
+}
+
+[data-tilt][data-active] {
+  transition:
+    transform 0.1s linear,
+    box-shadow 0.3s;
+  box-shadow: var(--shadow-float);
+}
+
+[data-tilt]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 11%, transparent),
+    transparent 50%
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+[data-tilt][data-active]::before {
+  opacity: 1;
+}
+
+/* Pestañas con botones de HeroUI: en fila, y en el celular se deslizan */
+.toggle-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: -4px;
+  padding: 4px;
+}
+
+.toggle-row::-webkit-scrollbar {
+  display: none;
+}
+
+.toggle-row .toggle-button {
+  flex: none;
+}
+
+@media (max-width: 960px) {
+  .nav-inner {
+    gap: 10px;
+    padding-right: 8px;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (min-width: 961px) and (max-width: 1000px) {
+  .nav-inner {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-inner {
+    padding-left: 14px;
+  }
+
+  .brand {
+    gap: 7px;
+    font-size: 14px;
+  }
+
+  .segmented .tabs__tab {
+    padding-inline: 2px;
+    font-size: 13px;
+  }
+}
