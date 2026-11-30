@@ -17,9 +17,7 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/index.css" />
     <script type="module" src="js/common.js"></script>
-    <!-- El código de esta página va en js/index.js: créalo y quita este comentario.
     <script type="module" src="js/index.js"></script>
-    -->
   </head>
   <body>
     <a class="skip" href="#main">Saltar al contenido</a>
@@ -80,18 +78,28 @@
       </div>
 
       <div class="wrap hero-stage">
-        <!-- Fase 2 (js/index.js): en el prototipo es <article class="showcase">. -->
-        <div class="placeholder">
-          <span class="placeholder-tag">Fase 2</span>
-          <b>Tarjeta con un cliente de ejemplo</b>
-          <p>
-            Un cliente real del dataset con su anillo de probabilidad, el ingreso en riesgo y la mejor acción para
-            retenerlo. Cambia de cliente cada 5 segundos.
-          </p>
-          <p class="caption">
-            Usa <code>GET /samples</code>, <code>POST /predict</code> y <code>POST /recommendations</code>.
-          </p>
-        </div>
+        <!-- js/index.js la llena con los clientes de GET /samples, POST /predict y POST /recommendations. -->
+        <article class="showcase" id="showcase" aria-live="polite" aria-label="Cliente de ejemplo">
+          <div class="showcase-meta">
+            <span class="showcase-id" id="sc-id">—</span>
+            <b class="showcase-name" id="sc-name">Cargando un cliente real…</b>
+            <ul class="facts" id="sc-facts"></ul>
+          </div>
+          <div class="ring-box" id="sc-ring"></div>
+          <div class="showcase-side">
+            <span><span class="badge" id="sc-badge" hidden></span></span>
+            <div>
+              <p class="caption">Ingreso en riesgo</p>
+              <p class="money-big" id="sc-money">—</p>
+            </div>
+            <div class="mini-rec" id="sc-rec" hidden>
+              <b id="sc-rec-name"></b>
+              <span id="sc-rec-effect"></span>
+            </div>
+          </div>
+        </article>
+        <div class="showcase-dots" id="sc-dots" role="group" aria-label="Elegir cliente de ejemplo"></div>
+        <p class="showcase-note caption" id="sc-note">Clientes reales del dataset. Cambia cada 5 segundos.</p>
       </div>
 
       <div class="wrap section">
@@ -99,7 +107,7 @@
           <p class="eyebrow eyebrow-accent">El problema</p>
           <h2 class="h2">Uno de cada cuatro clientes se fue en el último mes.</h2>
         </div>
-        <!-- Cifras del dataset original. En la Fase 2, js/index.js las toma de GET /insights. -->
+        <!-- Cifras del dataset original. js/index.js las actualiza con GET /insights. -->
         <div class="stats" id="stats">
           <div class="stat">
             <span class="stat-value" data-count="rate">26.5%</span>
@@ -155,12 +163,9 @@
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
               </span>
             </div>
-            <!-- Fase 2 (js/index.js): <div class="tile-art center"> con <div class="ring-box" style="--ring: 150px">. -->
-            <div class="tile-art">
-              <div class="placeholder">
-                <span class="placeholder-tag">Fase 2</span>
-                <span>Anillo con la predicción de un cliente de ejemplo</span>
-              </div>
+            <!-- js/index.js: la predicción del cliente de ejemplo de alto riesgo -->
+            <div class="tile-art center">
+              <div class="ring-box" id="tile-ring" style="--ring: 150px"></div>
             </div>
           </a>
           <a class="tile" href="batch.html">
@@ -172,11 +177,10 @@
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
               </span>
             </div>
-            <!-- Fase 3 (js/index.js): en el prototipo es <div class="art-list">. -->
+            <!-- js/index.js: los 3 clientes con más riesgo del dataset (top_risk de GET /insights) -->
             <div class="tile-art">
-              <div class="placeholder">
-                <span class="placeholder-tag">Fase 3</span>
-                <span>Los 3 clientes con más riesgo del dataset</span>
+              <div class="art-list" id="top-risk">
+                <div class="art-row"><code>—</code><span>Cargando…</span><b></b></div>
               </div>
             </div>
           </a>
@@ -189,10 +193,10 @@
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>
               </span>
             </div>
-            <!-- Tasa de abandono por contrato, del dataset original. El ancho de cada barra es la tasa ÷ 50%.
-                 En la Fase 2, js/index.js la toma de GET /insights. -->
+            <!-- Tasa de abandono por contrato. El ancho de cada barra es la tasa ÷ 50%.
+                 js/index.js la actualiza con GET /insights. -->
             <div class="tile-art">
-              <div class="art-bars">
+              <div class="art-bars" id="contract-bars">
                 <div class="art-bar">
                   <span>Mes a mes</span>
                   <span><i style="width: 85.4%"></i></span>

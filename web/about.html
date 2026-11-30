@@ -14,9 +14,7 @@
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/about.css" />
     <script type="module" src="js/common.js"></script>
-    <!-- El código de esta página va en js/about.js: créalo y quita este comentario.
     <script type="module" src="js/about.js"></script>
-    -->
   </head>
   <body>
     <a class="skip" href="#main">Saltar al contenido</a>
@@ -112,22 +110,27 @@
           <p class="eyebrow eyebrow-accent">El modelo</p>
           <h2 class="h2">Qué tan bien predice y en qué se fija.</h2>
         </div>
-        <!-- Fase 3 (js/about.js): en el prototipo, dos <div class="panel">. -->
+        <!-- js/about.js llena los dos paneles con GET /model-info -->
         <div class="model-grid">
-          <div class="placeholder">
-            <span class="placeholder-tag">Fase 3</span>
-            <b>Métricas del modelo</b>
-            <p>
-              El algoritmo, con cuántos clientes se entrenó y se probó, y su exactitud, AUC, precisión y sensibilidad,
-              explicadas en palabras.
-            </p>
-            <p class="caption">Usa <code>GET /model-info</code>.</p>
+          <div class="panel" aria-live="polite">
+            <span><span class="badge badge-model" id="m-badge">Cargando…</span></span>
+            <h3 class="h3" id="m-name">Modelo de churn</h3>
+            <p class="muted small" id="m-desc">Enciende la API para ver el modelo que usa.</p>
+            <dl class="metrics" id="m-metrics"></dl>
+            <p class="caption" id="m-foot"></p>
           </div>
-          <div class="placeholder">
-            <span class="placeholder-tag">Fase 3</span>
-            <b>Qué pesa más en el riesgo</b>
-            <p>Un gráfico con los datos del cliente que más suben o bajan el riesgo de que se vaya.</p>
-            <p class="caption">Usa <code>GET /model-info</code>.</p>
+          <div class="panel">
+            <h3 class="h3">Qué pesa más en el riesgo</h3>
+            <p class="muted small">Los datos del cliente que más empujan la predicción, hacia arriba o hacia abajo.</p>
+            <div class="legend">
+              <span><i class="down"></i>Baja el riesgo</span>
+              <span><i class="up"></i>Sube el riesgo</span>
+            </div>
+            <div class="div-chart" id="m-weights"></div>
+            <p class="caption">
+              Cuánto cambia, en promedio, la probabilidad de abandono de los 7,043 clientes al cambiar un solo dato.
+              −10 pts significa, por ejemplo, pasar de 40% a 30%.
+            </p>
           </div>
         </div>
 
@@ -152,7 +155,7 @@
             <b>API y Web</b>
             <code>src/api · web</code>
             <p>La API en Flask y esta página.</p>
-            <p class="people">Michael y Christopher</p>
+            <p class="people">Michael, Christopher, Joan Acosta y Tancredi</p>
           </div>
           <div class="team">
             <b>Dashboard</b>
@@ -193,8 +196,8 @@
           </li>
           <li>
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-beaker" /></svg>
-            <b>Modelo provisional</b>
-            <p>Mientras llega el modelo del equipo de Modelos, la API usa un modelo de prueba.</p>
+            <b id="limit-model-title">Modelo provisional</b>
+            <p id="limit-model-text">Mientras llega el modelo del equipo de Modelos, la API usa un modelo de prueba.</p>
           </li>
         </ul>
       </div>

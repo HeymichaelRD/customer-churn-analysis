@@ -67,11 +67,10 @@
         </p>
       </div>
 
-      <div class="wrap placeholder-stack">
-        <!-- Fase 2 (js/predict.js): en el prototipo es <div class="samples">. -->
-        <div class="placeholder placeholder-small">
-          <span class="placeholder-tag">Fase 2</span>
-          <span>Clientes de ejemplo: alto riesgo, riesgo medio, leal y al azar. Usa <code>GET /samples</code>.</span>
+      <div class="wrap">
+        <!-- js/predict.js agrega un botón por cliente de GET /samples, y "Al azar" (GET /samples/random). -->
+        <div class="samples" id="samples" role="group" aria-labelledby="samples-label">
+          <span class="samples-label" id="samples-label">Clientes de ejemplo:</span>
         </div>
 
         <div class="predict-grid">
@@ -120,15 +119,16 @@
               <p class="segment-desc" id="r-segment-desc"></p>
               <p class="segment-note">Grupo de clientes parecidos en antigüedad, cargo mensual, tipo de contrato y tipo de internet.</p>
             </div>
+            <!-- Si el cliente es real y no se cambió nada: qué pasó de verdad y si el modelo acertó -->
+            <div class="truth" id="r-truth" hidden></div>
             <hr />
-            <!-- Fase 2 (js/predict.js): en el prototipo son <div class="truth"> y <ol class="recs">. -->
-            <div class="placeholder placeholder-small">
-              <span class="placeholder-tag">Fase 2</span>
-              <span>
-                Si el modelo acertó y cómo retenerlo. Usa <code>GET /samples</code> y
-                <code>POST /recommendations</code>.
-              </span>
+            <!-- Acciones de retención de POST /recommendations: las 3 que más bajan el riesgo -->
+            <div class="recs-head">
+              <h3>Cómo retenerlo</h3>
+              <span class="caption">Simulación del modelo</span>
             </div>
+            <ol class="recs" id="r-recs" aria-live="polite"></ol>
+            <p class="empty-note" id="r-recs-empty" hidden></p>
             <details class="payload">
               <summary>
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-chevron" /></svg>

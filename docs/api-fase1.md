@@ -2,7 +2,9 @@
 
 Este documento explica el código de la Fase 1 de la API (PR #5) para quien lo revise o lo use desde la web. No hace falta leer el código para entenderlo.
 
-**Responsable:** Christopher ([chpujols-DS07](https://github.com/chpujols-DS07)) · Persona API
+**Responsables:** Christopher ([chpujols-DS07](https://github.com/chpujols-DS07)), la primera versión (PR #5); Joan Acosta ([choanm](https://github.com/choanm)), la conexión con el modelo real y el contrato de 12 campos · Equipo API y Web
+
+**Índice de todas las fases:** [api-web-fases.md](api-web-fases.md)
 
 ---
 
@@ -142,7 +144,7 @@ Estas tres van **más allá de lo que dice el contrato**. Las tomé por las razo
 ```powershell
 pytest
 ```
-Deben pasar **59 pruebas**. Cubren las respuestas correctas, los datos inválidos (también los campos que ya no son parte del contrato, como `TotalCharges`), la regla de coherencia, `NaN`, números gigantes, cuerpos que no son JSON, el método GET y la carga de los modelos reales. Una de ellas predice los 7,043 clientes y compara con los resultados del equipo de Modelos.
+Deben pasar **88 pruebas** en total (las de las fases 2 y 3 están en `tests/test_phase2.py`). Las de esta fase cubren las respuestas correctas, los datos inválidos (también los campos que ya no son parte del contrato, como `TotalCharges`), la regla de coherencia, `NaN`, números gigantes, cuerpos que no son JSON, el método GET y la carga de los modelos reales. Una de ellas predice los 7,043 clientes y compara con los resultados del equipo de Modelos.
 
 **A mano**, con la API encendida (`flask --app src/api/app run`):
 ```powershell
@@ -162,9 +164,9 @@ Invoke-RestMethod http://127.0.0.1:5000/predict -Method Post -ContentType "appli
 
 ---
 
-## 8. Lo que falta (próximas fases)
+## 8. Las fases siguientes
 
-| Fase | Pendiente | Depende de |
+| Fase | Qué agregó | Documento |
 |---|---|---|
-| 2 | `/samples`, `/recommendations`, `/insights` | Datos del equipo de Limpieza y EDA |
-| 3 | Conectar el modelo real y `/model-info` | Listo: la regresión logística del equipo de Modelos, con 12 campos |
+| 2 | `/samples`, `/recommendations`, `/insights` y las páginas Inicio y Hallazgos | [api-fase2.md](api-fase2.md) |
+| 3 | El modelo real y el K-Means, `/segments`, `/model-info`, `POST /predict/batch` y las páginas Por lotes y Sobre el proyecto | [api-fase3.md](api-fase3.md) |

@@ -112,7 +112,7 @@ Cada equipo trabaja **en su carpeta** y **en su rama**. Así nadie pisa el traba
 | ⚙️ RPA | `src/rpa/` | `rpa` | Bot de automatización en Python |
 
 > [!TIP]
-> El plan del equipo API y Web (qué vamos a construir, en qué fases y quién hace qué) está en [`docs/plan-api-web.md`](docs/plan-api-web.md).
+> El plan del equipo API y Web (qué vamos a construir, en qué fases y quién hace qué) está en [`docs/plan-api-web.md`](docs/plan-api-web.md). Lo que se construyó en cada fase, con un documento por fase, está en [`docs/api-web-fases.md`](docs/api-web-fases.md).
 >
 > El avance, los criterios y los pendientes del equipo de Limpieza y EDA están en [`docs/plan-cleaning-eda.md`](docs/plan-cleaning-eda.md).
 
@@ -496,7 +496,21 @@ El detalle de cómo valida la API (orden de las revisiones y casos especiales) e
 
 **Por confirmar con Modelos:** los niveles de `risk_level` (0.30 y 0.60). Con el umbral en 0.325, un cliente con 0.50 sale con `churn: true` y riesgo `"medium"`.
 
-Las demás rutas de la API (recomendaciones, clientes de ejemplo, hallazgos, segmentos, información de los modelos y predicción por lotes) se documentan aquí cuando se construyan.
+#### Las demás rutas (fases 2 y 3)
+
+Todas responden JSON. Los errores tienen la misma forma que en `/predict`.
+
+| Ruta | Para qué | Respuesta |
+|---|---|---|
+| `POST /recommendations` | Las acciones de retención que más bajan el riesgo. Recibe los mismos 12 campos que `/predict` | `{ probability, risk_level, actions: [{ id, name, description, changes, probability, risk_level, reduction }] }`, con 3 acciones como máximo, de mayor a menor `reduction`. `changes` dice qué campos cambia la acción, por ejemplo `{"Contract": "One year"}` |
+| `GET /samples` | Clientes reales de ejemplo: alto riesgo, riesgo medio y leal | `{ samples: [{ id, kind, label, customer, actual_churn }] }`. `customer` trae los campos del **formulario** (con los seis servicios uno por uno); la página calcula los conteos antes de enviar |
+| `GET /samples/random` | Un cliente real al azar | Un objeto como los de `samples` |
+| `GET /insights` | Cifras de Inicio y Hallazgos | `{ kpis, riskiest_group, dimensions, builder, top_risk }`. `dimensions`: la tasa de abandono por criterio, con su hallazgo en una frase. `builder`: conteos por cada combinación de contrato, internet, antigüedad y método de pago. `top_risk`: los 3 clientes con más riesgo |
+| `GET /segments` | Los segmentos de K-Means | `{ algorithm, k, columns, segments: [{ id, name, description, customers, share, churn_rate, avg_probability }] }` |
+| `GET /model-info` | El modelo de churn: algoritmo, métricas y qué pesa más (`effects`: cuánto cambia la probabilidad al cambiar un dato, de mayor a menor) | `{ churn: { version, demo, algorithm, threshold, metrics, test_customers, effects, ... }, segmentation, risk_levels }` |
+| `POST /predict/batch` | Predice todos los clientes de un CSV (campo `file`, hasta 5 MB). Con `?source=dataset` y sin archivo, predice los 7,043 clientes del dataset | `{ source, summary, results, errors, model_version }`. `results` va ordenado por probabilidad, de mayor a menor. `errors` lista las filas que no pasaron la validación (las primeras 50) |
+
+**El CSV de `POST /predict/batch`** puede traer los 12 campos del contrato, o las columnas originales del dataset: en ese caso, la API calcula los dos conteos con los seis servicios. `customerID` y `Churn` son opcionales. Si viene `Churn` (`Yes`/`No` o `1`/`0`), cada fila dice si el modelo acertó. Acepta CSV en UTF-8 y en latin-1 (como lo guarda Excel en español). Las demás columnas se ignoran. Cada fila se valida con las mismas reglas de `/predict`: las filas con error se informan y no detienen el resto. Si faltan columnas, el archivo no es `.csv` o tiene más de 20,000 filas, la API responde `400`; si pesa más de 5 MB, `413`.
 
 </details>
 
