@@ -9,10 +9,10 @@ export const FACTS = {
 /** Equipos, en el orden en que exponen. La barra de abajo sale de aquí. */
 export const TEAMS = [
   { id: 'datos', name: 'Limpieza y EDA', people: 'Bryan Abreu, Jhonfrer Villar y Leonis Matos', folder: 'src/cleaning', out: 'Datos limpios y hallazgos' },
-  { id: 'modelos', name: 'Modelos', people: 'Teudys Pérez', folder: 'src/modeling', out: 'Segmentos y modelo de churn' },
+  { id: 'modelos', name: 'Modelos', people: 'Anabel Doñe, María de los Ángeles y Teudys Pérez', folder: 'src/modeling', out: 'Segmentos y modelo de churn' },
   { id: 'rpa', name: 'RPA', people: 'Samuel Rodriguez, Eilhard Molina y Hansliery Sanchez', folder: 'src/rpa', out: 'Robot que trae y valida los datos' },
   { id: 'web', name: 'API y Web', people: 'Michael Pimentel, Christopher Pujols, Joan Acosta y Tancredi Serrano', folder: 'src/api y web', out: 'API, página web y GitHub Actions' },
-  { id: 'dashboard', name: 'Power BI', people: 'José Ventura', folder: 'dashboard', out: 'Dashboard de 3 páginas' },
+  { id: 'dashboard', name: 'Power BI', people: 'José Ventura, Morehily Aquino, Elaine Medina y Ashly Decena', folder: 'dashboard', out: 'Dashboard de 3 páginas' },
 ]
 
 /** Colores de los segmentos: los del modo oscuro de la web (--seg-1 a --seg-4), por id. */

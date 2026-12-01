@@ -78,10 +78,10 @@ guion: equipos
   <table class="teams">
     <tbody>
       <tr><td><b>Limpieza y EDA</b></td><td>Bryan Abreu, Jhonfrer Villar, Leonis Matos</td></tr>
-      <tr><td><b>Modelos</b></td><td>Teudys Pérez</td></tr>
+      <tr><td><b>Modelos</b></td><td>Anabel Doñe, María de los Ángeles, Teudys Pérez</td></tr>
       <tr><td><b>RPA</b></td><td>Samuel Rodriguez, Eilhard Molina, Hansliery Sanchez</td></tr>
       <tr><td><b>API y Web</b></td><td>Michael Pimentel, Christopher Pujols, Joan Acosta, Tancredi&nbsp;Serrano</td></tr>
-      <tr><td><b>Power BI</b></td><td>José Ventura</td></tr>
+      <tr><td><b>Power BI</b></td><td>José Ventura, Morehily Aquino, Elaine Medina, Ashly Decena</td></tr>
     </tbody>
   </table>
   <div class="cols" style="gap: 30px">

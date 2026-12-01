@@ -597,9 +597,9 @@ Avísale a Michael. Si fue una contraseña, cámbiala de inmediato: aunque se bo
 |---|---|
 | 🛠️ Mantenedor del repo | Michael ([HeymichaelRD](https://github.com/HeymichaelRD)) |
 | 🧹 Limpieza y 🔍 EDA | Bryan Abreu ([BryanAbreuu](https://github.com/BryanAbreuu)), Jhonfrer Villar, Leonis Matos |
-| 🤖 Modelos de ML | _(por completar)_ |
-| 🔌 API y 🌐 Web | Michael ([HeymichaelRD](https://github.com/HeymichaelRD)), Christopher ([chpujols-DS07](https://github.com/chpujols-DS07)), Joan Acosta ([choanm](https://github.com/choanm)), Tancredi ([tancredi22](https://github.com/tancredi22)) |
-| 📊 Dashboard | _(por completar)_ |
+| 🤖 Modelos de ML | Anabel Doñe, María de los Ángeles, Teudys Pérez |
+| 🔌 API y 🌐 Web | Michael ([HeymichaelRD](https://github.com/HeymichaelRD)), Christopher ([chpujols-DS07](https://github.com/chpujols-DS07)), Joan Acosta ([choanm](https://github.com/choanm)), Tancredi Serrano ([tancredi22](https://github.com/tancredi22)) |
+| 📊 Dashboard | José Ventura, Morehily Aquino, Elaine Medina, Ashly Decena |
 | ⚙️ RPA | Samuel Rodriguez ([samuelrod2107](https://github.com/samuelrod2107)), Eilhard Molina, Hansliery Sanchez |
 
 ---
