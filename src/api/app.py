@@ -4,7 +4,7 @@ Cómo ejecutarla (desde la raíz del repo, con el .venv activo):
     flask --app src/api/app run
 
 El contrato con la página web (rutas, JSON de entrada y de salida) está en el
-README, sección "Contratos entre equipos".
+docs/contratos.md.
 """
 
 import logging
@@ -63,7 +63,7 @@ def health():
 
 @app.post("/predict")
 def predict():
-    """Riesgo de abandono de un cliente. El contrato está en el README."""
+    """Riesgo de abandono de un cliente. El contrato está en docs/contratos.md."""
     # silent=True: si el cuerpo no es JSON válido, devuelve None en vez de lanzar un error genérico.
     payload = request.get_json(silent=True)
     customer = validate_customer(payload)

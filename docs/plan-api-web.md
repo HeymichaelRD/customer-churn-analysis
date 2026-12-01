@@ -3,19 +3,22 @@
 > [!TIP]
 > **¿Qué se construyó en cada fase?** Está en [api-web-fases.md](api-web-fases.md), con un documento por fase.
 
-Qué vamos a construir, en qué orden y quién hace cada parte. Si algo cambia, se actualiza en este archivo con un Pull Request.
+> [!NOTE]
+> **Proyecto terminado.** Este es el plan con el que trabajamos. La web está publicada en https://heymichaelrd.github.io/customer-churn-analysis/ y la API, en Render.
+
+Qué construimos, en qué orden y quién hizo cada parte.
 
 ---
 
 ## 🎯 Objetivo
 
-Vamos a construir dos cosas:
+Construimos dos cosas:
 
 - Una **API en Flask** que recibe los datos de un cliente y devuelve la probabilidad de que se dé de baja y el segmento al que pertenece.
 - Una **página web** que usa esa API.
 
 > [!NOTE]
-> **Cambio del 12 de noviembre de 2026.** El profesor pidió que, antes del modelo de churn, el equipo de Modelos segmente a los clientes con **K-Means** (aprendizaje no supervisado). Por eso la API va a usar dos modelos y la web va a mostrar los segmentos. Lo que entrega Modelos está en el README, en [Contratos entre equipos](../README.md#-contratos-entre-equipos).
+> **Cambio del 12 de noviembre de 2026.** El profesor pidió que, antes del modelo de churn, el equipo de Modelos segmente a los clientes con **K-Means** (aprendizaje no supervisado). Por eso la API usa dos modelos y la web muestra los segmentos. Lo que entregó Modelos está en [Contratos entre equipos](contratos.md).
 
 La web no se queda en "formulario → número". Convierte cada predicción en **decisiones**: cuánto dinero está en riesgo y qué hacer para retener al cliente. Los datos del proyecto muestran por qué importa:
 
@@ -26,7 +29,7 @@ La web no se queda en "formulario → número". Convierte cada predicción en **
 > [!NOTE]
 > Estas cifras salen del dataset original. Las oficiales las confirma el equipo de Limpieza y EDA.
 
-**Plazo:** de 2 a 4 semanas desde el 7 de noviembre de 2026. Primero hacemos que todo funcione en nuestras computadoras. Publicar la web en internet es opcional, al final.
+**Plazo:** de 2 a 4 semanas desde el 7 de noviembre de 2026. Primero hicimos que todo funcionara en nuestras computadoras y, al final, lo publicamos en internet.
 
 ---
 
@@ -66,11 +69,10 @@ flowchart LR
 
 ### 🎨 Diseño
 
-El diseño sale del prototipo que preparó Michael: estilo Apple, con modo claro y modo oscuro. En el celular, el menú pasa a una barra con íconos abajo de la pantalla.
+El diseño sale de un prototipo que preparó Michael, con modo claro y modo oscuro. En el celular, el menú pasa a una barra con íconos abajo de la pantalla.
 
-- Las 5 páginas ya tienen el encabezado, el pie, los textos fijos y su propia hoja de estilos (`css/<página>.css`), sacada del prototipo.
-- Lo que falta en cada página está marcado con un **recuadro punteado**, que indica la fase y la ruta de la API que usa. En cada fase, Michael lo reemplaza por el contenido real, siguiendo el prototipo.
-- Los componentes del prototipo ya están listos en `web/js/ui.js`: el anillo de probabilidad, la etiqueta de riesgo, el control segmentado, el mensaje flotante y el globo de ayuda de los gráficos.
+- Las 5 páginas comparten el encabezado, el pie y los estilos base. Cada una tiene su hoja de estilos (`css/<página>.css`) y su código (`js/<página>.js`).
+- Los componentes están en `web/js/ui.js`: el anillo de probabilidad, la etiqueta de riesgo, el control segmentado, el mensaje flotante y el globo de ayuda de los gráficos.
 
 ---
 
@@ -87,17 +89,17 @@ El diseño sale del prototipo que preparó Michael: estilo Apple, con modo claro
 | `GET /model-info` | Devuelve el algoritmo, las métricas y qué pesa más en el riesgo | ✅ 3 |
 | `POST /predict/batch` | Predice todos los clientes de un CSV (hasta 5 MB) | ✅ 3 |
 
-Los detalles de `/health` y `/predict` (campos, respuestas y errores) están en el README, en [Contratos entre equipos](../README.md#-contratos-entre-equipos). Las demás rutas se documentan ahí cuando se construyan. Cómo funciona `/predict` por dentro está explicado en [api-fase1.md](api-fase1.md).
+Los detalles de `/health` y `/predict` (campos, respuestas y errores) y las demás rutas están en [Contratos entre equipos](contratos.md). Cómo funciona `/predict` por dentro está explicado en [api-fase1.md](api-fase1.md).
 
 **Archivos de la API** (en `src/api/`):
 
 | Archivo | Para qué sirve |
 |---|---|
-| `app.py` | Define las rutas. Solo recibe la petición, llama al archivo que hace el trabajo y responde. Ya existe, con `/health` y `/predict` |
+| `app.py` | Define las rutas. Solo recibe la petición, llama al archivo que hace el trabajo y responde. |
 | `schema.py` | Revisa que lleguen bien los 12 campos que usa el modelo de churn. Dos de ellos son conteos de servicios que calcula la página (`SecuritySupportCount` y `StreamingServicesCount`). También aplica la regla de coherencia: sin internet, los dos conteos son 0 |
 | `model_service.py` | Al arrancar, carga el modelo de churn indicado en `MODEL_PATH` (archivo `.env`), su umbral (`models/churn_model_info.json`) y el K-Means de segmentación. Si falta el de churn, usa un modelo de prueba. También define los niveles de riesgo y arma `/model-info` |
 | `recommendations.py` | Guarda la lista de acciones de retención y calcula cuáles ayudan más |
-| `data_service.py` | Calcula las cifras de Hallazgos y elige los clientes de ejemplo. Lee `data/processed/`, o `data/raw/` mientras no exista. En la fase 3, también lee `models/segments_info.json` para `/segments` |
+| `data_service.py` | Calcula las cifras de Hallazgos y elige los clientes de ejemplo. Lee `data/processed/` (o `data/raw/`, si no existe) y `models/segments_info.json` para `/segments` |
 | `batch.py` | Lee el CSV, revisa cada fila y resume los resultados. Las filas con error se informan, pero no detienen el resto |
 
 Las pruebas van en `tests/` y se ejecutan con `pytest`.
@@ -117,7 +119,7 @@ Cada fase termina con un **Pull Request de `api-web` a `main`**, que revisa Mich
 | **1. Primera versión completa** | `schema.py`, `POST /predict` con el modelo de prueba y sus pruebas. `predict.html` con el formulario, el resultado, el ingreso en riesgo y los errores | Semana 1 | ✅ La API (PR #5) y `predict.html`, con el nuevo diseño |
 | **2. Lo que la hace destacar** | Clientes de ejemplo, recomendaciones y simulador, Hallazgos, Inicio y Sobre el proyecto | Semana 2 | ✅ `/samples`, `/recommendations`, `/insights` y las páginas Inicio, Predecir y Hallazgos |
 | **3. Modelos reales, segmentos y lotes** | Los dos modelos del equipo de Modelos (segmentación y churn). Los segmentos en Predecir, Hallazgos y Por lotes, con `/segments` y el campo `segment` de `/predict`. También `/model-info`, `POST /predict/batch` y `batch.html` | Semana 3 | ✅ La regresión logística y el K-Means, `/segments`, `/model-info`, `POST /predict/batch`, Por lotes y Sobre el proyecto |
-| **4. Pulido y demo** | Revisar la vista en celular, la accesibilidad y los textos. Completar el README y preparar el guion de la demo. Publicar en internet es opcional | Semana 4 | ⏳ |
+| **4. Pulido y demo** | Revisar la vista en celular, la accesibilidad y los textos. Completar el README y preparar el guion de la demo. Publicar en internet | Semana 4 | ✅ El README, la presentación con el guion de la demo, y la web y la API publicadas |
 
 **Guion de la demo (3 minutos):** Inicio → un cliente de alto riesgo, su segmento y su recomendación → el simulador → Hallazgos y los segmentos → predicción por lotes con el dataset completo → Sobre el proyecto.
 
@@ -132,7 +134,7 @@ Cada persona trabaja **solo en sus archivos**. Así dos personas no cambian el m
 | Michael (mantenedor del repo) | Toda la página web (las 5 páginas y los archivos compartidos), contratos con los otros equipos, conectar los modelos reales, predicción por lotes, README y revisión de los Pull Requests | `web/` y `src/api/batch.py` |
 | Christopher ([chpujols-DS07](https://github.com/chpujols-DS07)) | La API y sus pruebas | `src/api/` (menos `batch.py`) y `tests/` |
 | Joan Acosta ([choanm](https://github.com/choanm)) | Conectar los modelos reales (churn y K-Means), las rutas de las fases 2 y 3, sus pruebas y las páginas que las usan | `src/api/`, `tests/` y `web/` |
-| Tancredi ([tancredi22](https://github.com/tancredi22)) | _(por definir)_ | |
+| Tancredi Serrano ([tancredi22](https://github.com/tancredi22)) | _(por definir)_ | |
 
 > [!IMPORTANT]
 > - Si necesitas un cambio en la web o en `src/api/batch.py`, pídeselo a Michael. Si es en el resto de la API o en las pruebas, a Christopher o a Joan.
@@ -151,7 +153,7 @@ Todo el equipo trabaja en la misma rama, `api-web`. Por eso es tan importante ba
 3. Trabaja en tus archivos y haz **commits pequeños**, por ejemplo `web: agrega el formulario de predicción` o `api: valida el campo tenure`.
 4. Al terminar, haz clic en **Push origin** para que el resto vea tus cambios.
 
-En el README, en [Cómo colaborar](../README.md#-cómo-colaborar), está el paso a paso completo con GitHub Desktop.
+En [Cómo colaborar](colaborar.md) está el paso a paso completo con GitHub Desktop.
 
 ### Ver la web en tu computadora
 
@@ -173,7 +175,6 @@ Abre `http://localhost:8000` en el navegador. Arriba a la derecha, un punto verd
   - [`web/js/ui.js`](../web/js/ui.js) tiene los componentes del diseño. Por ejemplo, `mountRing` dibuja el anillo de probabilidad y `setBadge` pone la etiqueta "Riesgo alto". Al principio del archivo está explicado cómo usar cada uno.
 - El código va en inglés (variables, funciones y archivos). Los comentarios y los textos de la página van en español.
 - Los nombres de archivo van sin tildes, sin ñ y sin espacios.
-- Cada página ya enlaza su hoja de estilos, por ejemplo `css/predict.css`, con los estilos del prototipo. Su código, por ejemplo `js/predict.js`, se crea y se enlaza donde indica el comentario del `<head>`.
 
 ### Antes del Pull Request de una fase
 
@@ -184,14 +185,14 @@ Abre `http://localhost:8000` en el navegador. Arriba a la derecha, un punto verd
 
 ---
 
-## 📜 Lo que necesitamos de los otros equipos
+## 📜 Lo que recibimos de los otros equipos
 
 | Equipo | Qué necesitamos | Para la fase | Estado |
 |---|---|---|---|
 | 🤖 Modelos | Los dos modelos: la segmentación y el modelo de churn. Los detalles están en la lista de abajo | 3 | ✅ Entregados (PR #14) |
 | 🧹🔍 Limpieza y EDA | El nombre del archivo limpio en `data/processed/`. Saber qué hacen con los 11 `TotalCharges` vacíos (proponemos tratarlos como 0). Sus 4 o 5 hallazgos principales, en una frase cada uno | 2 | ✅ Listo (`telco_churn_clean.csv`, vacíos en 0) |
 | 📊 Dashboard | Una paleta de colores común, para que la web y Power BI se vean como un solo proyecto. Proponemos la de la web: azul `#0071e3` y, para el riesgo, verde `#34c759`, naranja `#ff9500` y rojo `#ff3b30` | 2 | ✅ Aplicada (PR #17) |
-| ⚙️ RPA (idea opcional) | Su bot podría usar `POST /predict/batch`, por ejemplo para generar cada semana la lista de clientes en riesgo | — | 💡 Propuesta |
+| ⚙️ RPA | Cada lunes, el robot agrega el segmento y el riesgo de cada cliente con los mismos modelos, sin pasar por la API, y publica el CSV en la rama `rpa-data` | — | ✅ Listo (PR #21) |
 
 **Lo que entregó el equipo de Modelos** (detalle en [`src/modeling/README_modeling.md`](../src/modeling/README_modeling.md)):
 
@@ -203,11 +204,3 @@ Los dos modelos están entrenados con **scikit-learn 1.9.1** (la versión del `r
 2. **El modelo de churn (regresión logística):**
    - `models/telco_churn_logistic.joblib`, con `predict_proba`. Recibe 12 campos, no los 19 del dataset.
    - `models/churn_model_info.json`, con las columnas, el umbral (0.325) y las métricas.
-   - Falta, si se puede, la fecha de entrenamiento (para `/model-info`).
-
----
-
-## ❓ Pendiente de decidir
-
-- `POST /predict/batch` recibe CSV con las columnas originales: la API tendrá que calcular ahí los dos conteos de servicios (`model_service.add_service_counts`).
-- Si al final publicamos la web en internet (es opcional).

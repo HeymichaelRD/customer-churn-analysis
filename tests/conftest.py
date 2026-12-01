@@ -12,7 +12,7 @@ for _name in ["MODEL_PATH", "MODEL_INFO_PATH", "SEGMENTS_MODEL_PATH", "SEGMENTS_
 
 from app import app  # noqa: E402  (va después de limpiar las variables)
 
-# El primer cliente del dataset: es el ejemplo del contrato en el README.
+# El primer cliente del dataset: es el ejemplo del contrato (docs/contratos.md).
 # De sus servicios de internet solo tiene OnlineBackup: SecuritySupportCount 1, StreamingServicesCount 0.
 VALID_CUSTOMER = {
     "gender": "Female",

@@ -42,7 +42,7 @@ Cada archivo hace una sola cosa. Por eso, si cambia la validación, no hay que t
 
 ## 2. Lo que recibe y lo que responde
 
-Todo sigue el **contrato API → Web del README** ("Contratos entre equipos"). No se cambió ningún nombre ni formato.
+Todo sigue el **contrato API → Web** ([Contratos entre equipos](contratos.md)). No se cambió ningún nombre ni formato.
 
 **Ejemplo de respuesta correcta (200):**
 ```json
@@ -144,7 +144,7 @@ Estas tres van **más allá de lo que dice el contrato**. Las tomé por las razo
 ```powershell
 pytest
 ```
-Deben pasar **98 pruebas** en total (las de las fases 2 y 3 están en `tests/test_phase2.py`). Las de esta fase cubren las respuestas correctas, los datos inválidos (también los campos que ya no son parte del contrato, como `TotalCharges`), la regla de coherencia, `NaN`, números gigantes, cuerpos que no son JSON, el método GET y la carga de los modelos reales. Una de ellas predice los 7,043 clientes y compara con los resultados del equipo de Modelos.
+Deben pasar **132 pruebas** en total (las de las fases 2 y 3 están en `tests/test_phase2.py`). Las de esta fase cubren las respuestas correctas, los datos inválidos (también los campos que ya no son parte del contrato, como `TotalCharges`), la regla de coherencia, `NaN`, números gigantes, cuerpos que no son JSON, el método GET y la carga de los modelos reales. Una de ellas predice los 7,043 clientes y compara con los resultados del equipo de Modelos.
 
 **A mano**, con la API encendida (`flask --app src/api/app run`):
 ```powershell
