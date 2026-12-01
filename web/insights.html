@@ -7,11 +7,13 @@
     <meta name="description" content="Qué tienen en común los clientes que abandonan la empresa." />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230071e3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 7 9 13 13 9 21 17'/%3E%3Cpolyline points='15 17 21 17 21 11'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233d3ad6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 7 9 13 13 9 21 17'/%3E%3Cpolyline points='15 17 21 17 21 11'/%3E%3C/svg%3E"
     />
     <!-- Tema claro u oscuro: va primero para que la página no parpadee -->
     <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="vendor/heroui/heroui.min.css" />
     <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/heroui-theme.css" />
     <link rel="stylesheet" href="css/insights.css" />
     <script type="module" src="js/common.js"></script>
     <script type="module" src="js/insights.js"></script>
@@ -69,49 +71,55 @@
       <div class="wrap">
         <!-- Cifras del dataset original. js/insights.js las actualiza con GET /insights. -->
         <div class="kpis" id="kpis">
-          <div class="tile-stat">
-            <span>Clientes</span>
+          <div class="card card--default tile-stat">
+            <span class="tile-label">Clientes</span>
             <b>7,043</b>
             <small>en el dataset</small>
           </div>
-          <div class="tile-stat">
-            <span>Tasa de abandono</span>
+          <div class="card card--default tile-stat">
+            <span class="tile-label">Tasa de abandono</span>
             <b>26.5%</b>
             <small>1,869 clientes se fueron</small>
           </div>
-          <div class="tile-stat">
-            <span>Ingreso mensual perdido</span>
+          <div class="card card--default tile-stat">
+            <span class="tile-label">Ingreso mensual perdido</span>
             <b>US$139,131</b>
             <small>30.5% de lo que factura la empresa</small>
           </div>
         </div>
 
         <!-- Explorador: js/insights.js arma las pestañas y el gráfico con GET /insights -->
-        <div class="explorer" id="explorer">
-          <div class="tabs" role="tablist" aria-label="Criterio" id="ex-tabs"></div>
+        <div class="card card--default explorer" id="explorer">
+          <div class="toggle-row" role="tablist" aria-label="Criterio" id="ex-tabs"></div>
           <p class="insight" id="ex-insight" aria-live="polite">Cargando los datos…</p>
           <div class="chart" id="ex-chart"></div>
           <div class="chart-foot">
-            <span class="caption" id="ex-foot"></span>
-            <button class="text-btn" type="button" id="ex-toggle" aria-expanded="false" hidden>Ver como tabla</button>
+            <div class="legend" id="ex-legend" hidden>
+              <span><i class="up"></i>Más abandono que el promedio</span>
+              <span><i class="down"></i>Menos que el promedio</span>
+            </div>
+            <button class="button button--tertiary button--sm" type="button" id="ex-toggle" aria-expanded="false" hidden>
+              Ver como tabla
+            </button>
           </div>
-          <div class="data-table table-card" id="ex-table" hidden></div>
+          <div class="data-table" id="ex-table" hidden></div>
         </div>
 
-        <!-- Arma un segmento: conteos de cada combinación de 4 criterios (builder de GET /insights) -->
-        <div class="builder" id="builder" hidden>
+        <!-- Arma un grupo: conteos de cada combinación de 4 criterios (builder de GET /insights) -->
+        <div class="card card--default builder" id="builder" hidden>
           <div class="builder-controls">
             <div class="builder-intro">
-              <h2 class="builder-title">Arma un segmento</h2>
+              <h2 class="builder-title">Arma un grupo</h2>
               <p class="muted">Combina contrato, internet, antigüedad y método de pago. Mira cuántos de ese grupo se fueron.</p>
             </div>
             <div class="builder-groups" id="b-groups"></div>
-            <button class="text-btn builder-reset" type="button" id="b-reset">Volver a empezar</button>
+            <button class="button button--tertiary button--sm builder-reset" type="button" id="b-reset">Volver a empezar</button>
           </div>
           <div class="builder-out" aria-live="polite">
-            <p class="caption" id="b-desc">Todos los clientes</p>
+            <p class="tile-label" id="b-desc">Todos los clientes</p>
             <p class="big-pct" id="b-pct">—</p>
             <p class="muted" id="b-count"></p>
+            <div class="waffle" id="b-waffle"></div>
             <div class="compare">
               <div class="compare-row">
                 <span>Este grupo</span>

@@ -7,11 +7,13 @@
     <meta name="description" content="Cómo se hizo el proyecto, el modelo que usa y quiénes participaron." />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230071e3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 7 9 13 13 9 21 17'/%3E%3Cpolyline points='15 17 21 17 21 11'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233d3ad6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 7 9 13 13 9 21 17'/%3E%3Cpolyline points='15 17 21 17 21 11'/%3E%3C/svg%3E"
     />
     <!-- Tema claro u oscuro: va primero para que la página no parpadee -->
     <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="vendor/heroui/heroui.min.css" />
     <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/heroui-theme.css" />
     <link rel="stylesheet" href="css/about.css" />
     <script type="module" src="js/common.js"></script>
     <script type="module" src="js/about.js"></script>
@@ -62,44 +64,50 @@
         <p class="eyebrow eyebrow-accent">Sobre el proyecto</p>
         <h1 class="title">De un archivo de datos a una aplicación web</h1>
         <p class="lead">
-          Cinco equipos, un dataset y un modelo. Así se conecta todo, qué modelo usa la aplicación y qué límites tiene.
+          Cinco equipos, un dataset y dos modelos. Así se conecta todo, qué modelos usa la aplicación y qué límites tienen.
         </p>
       </div>
 
       <div class="wrap">
         <ol class="flow">
-          <li>
-            <span class="step-n">1</span>
+          <li class="card card--default">
+            <span class="step-n">01</span>
             <b>Datos crudos</b>
             <span>7,043 clientes y 21 columnas</span>
             <code>data/raw</code>
           </li>
-          <li>
-            <span class="step-n">2</span>
+          <li class="card card--default">
+            <span class="step-n">02</span>
             <b>Limpieza</b>
             <span>Tipos, vacíos y duplicados</span>
             <code>src/cleaning</code>
           </li>
-          <li>
-            <span class="step-n">3</span>
+          <li class="card card--default">
+            <span class="step-n">03</span>
             <b>EDA</b>
             <span>Patrones y hallazgos</span>
             <code>notebooks</code>
           </li>
-          <li>
-            <span class="step-n">4</span>
-            <b>Modelo</b>
+          <li class="card card--default">
+            <span class="step-n">04</span>
+            <b>Segmentación</b>
+            <span>K-Means: 4 grupos de clientes</span>
+            <code>src/modeling</code>
+          </li>
+          <li class="card card--default">
+            <span class="step-n">05</span>
+            <b>Modelo de churn</b>
             <span>Entrenar y evaluar</span>
             <code>src/modeling</code>
           </li>
-          <li>
-            <span class="step-n">5</span>
+          <li class="card card--default">
+            <span class="step-n">06</span>
             <b>API</b>
             <span>Flask, responde en JSON</span>
             <code>src/api</code>
           </li>
-          <li class="is-here">
-            <span class="step-n">6</span>
+          <li class="card card--default is-here">
+            <span class="step-n">07</span>
             <b>Web y Power BI</b>
             <span>Estás aquí</span>
             <code>web · dashboard</code>
@@ -107,19 +115,19 @@
         </ol>
 
         <div class="section-head spaced">
-          <p class="eyebrow eyebrow-accent">El modelo</p>
+          <p class="eyebrow eyebrow-accent">El modelo de churn</p>
           <h2 class="h2">Qué tan bien predice y en qué se fija.</h2>
         </div>
         <!-- js/about.js llena los dos paneles con GET /model-info -->
         <div class="model-grid">
-          <div class="panel" aria-live="polite">
-            <span><span class="badge badge-model" id="m-badge">Cargando…</span></span>
+          <div class="card card--default panel" aria-live="polite">
+            <span class="chip chip--soft chip--accent model-chip" id="m-badge">Cargando…</span>
             <h3 class="h3" id="m-name">Modelo de churn</h3>
             <p class="muted small" id="m-desc">Enciende la API para ver el modelo que usa.</p>
             <dl class="metrics" id="m-metrics"></dl>
             <p class="caption" id="m-foot"></p>
           </div>
-          <div class="panel">
+          <div class="card card--default panel">
             <h3 class="h3">Qué pesa más en el riesgo</h3>
             <p class="muted small">Los datos del cliente que más empujan la predicción, hacia arriba o hacia abajo.</p>
             <div class="legend">
@@ -134,40 +142,54 @@
           </div>
         </div>
 
+        <!-- El otro modelo: js/about.js lo llena con GET /segments -->
+        <div class="card card--default kmeans" id="kmeans" hidden>
+          <div class="kmeans-copy">
+            <span class="chip chip--soft chip--accent model-chip">K-Means</span>
+            <h3 class="h3">El modelo de segmentación</h3>
+            <p class="muted small">
+              Agrupa a los clientes parecidos sin mirar quién se fue. Sirve para describirlos y decidir qué hacer con cada
+              grupo; no cambia la probabilidad que calcula el modelo de churn.
+            </p>
+            <a class="button button--tertiary button--sm" href="insights.html#segments-section">Ver los segmentos</a>
+          </div>
+          <ul class="kmeans-list" id="kmeans-list"></ul>
+        </div>
+
         <div class="section-head spaced">
           <p class="eyebrow eyebrow-accent">Equipos</p>
           <h2 class="h2">Cada equipo, en su carpeta y en su rama.</h2>
         </div>
         <div class="teams">
-          <div class="team">
+          <div class="card card--default team">
             <b>Limpieza y EDA</b>
             <code>src/cleaning · notebooks</code>
             <p>Datos limpios y los hallazgos principales.</p>
-            <p class="people">Por completar</p>
+            <p class="people is-pending">Por completar</p>
           </div>
-          <div class="team">
+          <div class="card card--default team">
             <b>Modelos de ML</b>
             <code>src/modeling · models</code>
             <p>El modelo entrenado y sus métricas.</p>
-            <p class="people">Por completar</p>
+            <p class="people is-pending">Por completar</p>
           </div>
-          <div class="team">
+          <div class="card card--default team">
             <b>API y Web</b>
             <code>src/api · web</code>
             <p>La API en Flask y esta página.</p>
             <p class="people">Michael, Christopher, Joan Acosta y Tancredi</p>
           </div>
-          <div class="team">
+          <div class="card card--default team">
             <b>Dashboard</b>
             <code>dashboard</code>
             <p>El reporte en Power BI.</p>
-            <p class="people">Por completar</p>
+            <p class="people is-pending">Por completar</p>
           </div>
-          <div class="team">
+          <div class="card card--default team">
             <b>RPA</b>
             <code>src/rpa</code>
             <p>Un bot de automatización en Python.</p>
-            <p class="people">Por completar</p>
+            <p class="people is-pending">Por completar</p>
           </div>
         </div>
 
@@ -196,8 +218,8 @@
           </li>
           <li>
             <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-beaker" /></svg>
-            <b id="limit-model-title">Modelo provisional</b>
-            <p id="limit-model-text">Mientras llega el modelo del equipo de Modelos, la API usa un modelo de prueba.</p>
+            <b id="limit-model-title">Un umbral elegido con los datos</b>
+            <p id="limit-model-text">El punto desde el que el modelo marca "se va" es el de mejor F1. No mide cuánto cuesta cada error.</p>
           </li>
         </ul>
       </div>

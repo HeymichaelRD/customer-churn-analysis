@@ -20,8 +20,9 @@
 // =====================================================================
 
 import { getRandomSample, getRecommendations, getSamples, predict } from "./api.js";
-import { FIELDS, FIELD_GROUPS, formatMoney, formatPercent, valueLabel } from "./labels.js";
-import { $, h, icon, makeSeg, mountRing, prefersReducedMotion, setBadge, toast } from "./ui.js";
+import { FIELDS, FIELD_GROUPS, formatMoney, formatPercent, segmentText, valueLabel } from "./labels.js";
+import { makeMeter, makeNumber, makeSegmented, makeSelect, makeSlider, makeSwitch } from "./heroui.js";
+import { $, h, icon, mountRing, prefersReducedMotion, setBadge, toast } from "./ui.js";
 
 // --- Datos fijos -------------------------------------------------------
 
@@ -175,18 +176,21 @@ function rowLabel(tag, attrs, def, note) {
 /** Interruptor: Sí o No (o 1 y 0 en SeniorCitizen). */
 function buildSwitch(field, def, id, note) {
   const [on, off] = field === "SeniorCitizen" ? [1, 0] : ["Yes", "No"];
-  const input = h("input", { type: "checkbox", class: "switch", id, role: "switch" });
-  input.addEventListener("change", () => setField(field, input.checked ? on : off));
-  const row = h("div", { class: "row", "data-field": field }, rowLabel("label", { for: id }, def, note), input);
+  const control = makeSwitch({ id, onChange: (checked) => setField(field, checked ? on : off) });
+  const row = h(
+    "div",
+    { class: "field field-switch", "data-field": field },
+    rowLabel("label", { for: id }, def, note),
+    control.el,
+  );
 
   controls[field] = {
     row,
-    inputs: [input],
+    inputs: control.inputs,
     set(value) {
       // "Sin servicio de internet": apagado y bloqueado.
       const special = value === "No internet service";
-      input.checked = value === on;
-      input.disabled = special;
+      control.set(value === on, special);
       row.classList.toggle("is-off", special);
       note.textContent = special ? valueLabel(field, value) : (def.hint ?? "");
     },
@@ -197,25 +201,24 @@ function buildSwitch(field, def, id, note) {
 /** Control segmentado: una opción de varias (género, internet, contrato). */
 function buildSegmented(field, def, id, note) {
   const labelId = `${id}-label`;
-  const seg = makeSeg({
+  const control = makeSegmented({
     name: id,
     options: def.options,
-    value: def.options[0].value,
     labelledBy: labelId,
     onChange: (value) => setField(field, value),
   });
   const row = h(
     "div",
-    { class: "row row-seg", "data-field": field },
+    { class: `field${def.options.length > 2 ? " field-wide" : ""}`, "data-field": field },
     rowLabel("div", { id: labelId }, def, note),
-    seg.el,
+    control.el,
   );
 
   controls[field] = {
     row,
-    inputs: [...seg.el.querySelectorAll("input")],
+    inputs: control.inputs,
     set(value) {
-      seg.set(value);
+      control.set(value);
       note.textContent = def.hint ?? "";
     },
   };
@@ -224,70 +227,62 @@ function buildSegmented(field, def, id, note) {
 
 /** Lista desplegable (método de pago). */
 function buildSelect(field, def, id, note) {
-  const select = h(
-    "select",
-    { id },
-    def.options.map((option) => h("option", { value: option.value, text: option.label })),
-  );
-  select.addEventListener("change", () => setField(field, select.value));
+  const control = makeSelect({ id, options: def.options, onChange: (value) => setField(field, value) });
   const row = h(
     "div",
-    { class: "row row-select", "data-field": field },
+    { class: "field", "data-field": field },
     rowLabel("label", { for: id }, def, note),
-    h("span", { class: "select-wrap" }, select, icon("chevdown")),
+    control.el,
   );
 
   controls[field] = {
     row,
-    inputs: [select],
+    inputs: control.inputs,
     set(value) {
-      select.value = value;
+      control.set(value);
       note.textContent = def.hint ?? "";
     },
   };
   return row;
 }
 
-/** Deslizador con un campo de número al lado (antigüedad y cargo mensual). */
+/** Deslizador con un número al lado, con botones − y + (antigüedad y cargo mensual). */
 function buildSlider(field, def, id, note) {
   const range = SLIDERS[field];
   const isInteger = def.type === "integer";
   const toValue = (number) => (isInteger ? Math.round(number) : round2(number));
+  const label = `${def.label} (${def.unit})`;
 
-  const slider = h("input", { type: "range", class: "range", id, min: range.min, max: range.max, step: range.step });
-  const number = h("input", {
-    type: "number",
-    class: "field-num",
+  const slider = makeSlider({ id, ...range, label, onChange: (value) => setField(field, toValue(value)) });
+  const number = makeNumber({
     id: `${id}-num`,
     min: def.min,
+    max: range.max,
     step: isInteger ? 1 : 0.01,
-    inputmode: isInteger ? "numeric" : "decimal",
-    "aria-label": `${def.label} (${def.unit})`,
-  });
-  slider.addEventListener("input", () => setField(field, toValue(Number(slider.value))));
-  number.addEventListener("input", () => {
-    const value = Number(number.value);
-    if (number.value !== "" && Number.isFinite(value) && value >= def.min) setField(field, toValue(value));
+    bigStep: 1,
+    decimals: isInteger ? 0 : 2,
+    label,
+    onChange(value) {
+      if (value !== null && Number.isFinite(value) && value >= def.min) setField(field, toValue(value));
+    },
   });
   // Si quedó escrito un número que no vale, vuelve al último válido.
-  number.addEventListener("blur", () => controls[field].set(customer[field]));
+  number.input.addEventListener("blur", () => controls[field].set(customer[field]));
 
   const row = h(
     "div",
-    { class: "row row-range", "data-field": field },
+    { class: "field field-wide field-range", "data-field": field },
     rowLabel("label", { for: id }, def, note),
-    h("span", { class: "num-wrap" }, isInteger ? null : def.unit, number, isInteger ? def.unit : null),
-    slider,
+    h("span", { class: "num-wrap" }, h("span", { class: "num-unit", text: def.unit }), number.el),
+    slider.el,
   );
 
   controls[field] = {
     row,
-    inputs: [slider, number],
+    inputs: [...slider.inputs, ...number.inputs],
     set(value) {
-      slider.value = value;
-      const clamped = Math.min(range.max, Math.max(range.min, value));
-      slider.style.setProperty("--pct", `${((clamped - range.min) / (range.max - range.min)) * 100}%`);
-      if (document.activeElement !== number) number.value = isInteger ? String(value) : value.toFixed(2);
+      slider.set(value);
+      number.set(value);
       note.textContent = def.hint ?? "";
     },
   };
@@ -307,14 +302,19 @@ function buildRow(field) {
 }
 
 // Los 3 grupos del formulario: perfil, servicios y cuenta
-for (const group of FIELD_GROUPS) {
+for (const [i, group] of FIELD_GROUPS.entries()) {
   const titleId = `g-${group.id}`;
   form.append(
     h(
       "div",
-      { class: "group", role: "group", "aria-labelledby": titleId },
-      h("p", { class: "group-title", id: titleId, text: group.label }),
-      h("div", { class: "group-list" }, group.fields.map(buildRow)),
+      { class: "form-card card card--default", role: "group", "aria-labelledby": titleId },
+      h(
+        "div",
+        { class: "form-card-head" },
+        h("span", { class: "step-tag", "aria-hidden": "true", text: `0${i + 1}` }),
+        h("h2", { id: titleId, text: group.label }),
+      ),
+      h("div", { class: "fields" }, group.fields.map(buildRow)),
     ),
   );
 }
@@ -409,6 +409,8 @@ function showResult(asked, sent, answer) {
   const delta = $("#r-delta");
   delta.hidden = unchanged || baseline.probability === null;
   if (!delta.hidden) {
+    const change = probability - baseline.probability;
+    delta.dataset.dir = change > 0 ? "up" : change < 0 ? "down" : "same";
     delta.replaceChildren(
       `Antes ${formatPercent(baseline.probability, 0)} → ahora `,
       h("b", { text: formatPercent(probability, 0) }),
@@ -483,8 +485,9 @@ function clearErrors() {
 }
 
 /**
- * Segmento K-Means del cliente. Se muestran el nombre y la descripción que manda la API:
- * el id no se usa porque puede cambiar si el equipo de Modelos vuelve a entrenar.
+ * Segmento K-Means del cliente. Se muestran el nombre y la descripción que manda la API.
+ * El id solo elige el color del punto (--seg-1 a --seg-4), porque puede cambiar si el
+ * equipo de Modelos vuelve a entrenar.
  * Si la API no tiene el modelo de segmentación, segment es null y la sección se oculta.
  */
 function showSegment(segment) {
@@ -492,7 +495,8 @@ function showSegment(segment) {
   box.hidden = !segment;
   if (!segment) return;
   $("#r-segment-name").textContent = segment.name;
-  $("#r-segment-desc").textContent = segment.description;
+  box.style.setProperty("--c", `var(--seg-${(segment.id % 4) + 1})`);
+  $("#r-segment-desc").textContent = segmentText(segment.description);
 }
 
 /**
@@ -506,12 +510,12 @@ function showTruth(unchanged, churn) {
   if (box.hidden) return;
 
   if (!unchanged) {
-    box.className = "truth na";
+    box.className = "truth alert alert--default";
     box.replaceChildren(icon("info"), h("span", { text: "Simulación: no hay un resultado real con qué comparar." }));
     return;
   }
   const hit = churn === actual;
-  box.className = `truth ${hit ? "ok" : "miss"}`;
+  box.className = `truth alert alert--${hit ? "success" : "warning"}`;
   box.replaceChildren(
     icon(hit ? "check" : "alert"),
     h(
@@ -548,7 +552,7 @@ function showRecommendations(recs) {
   }
 
   for (const action of recs.actions) {
-    const apply = h("button", { class: "btn btn-sm btn-tinted", type: "button", text: "Probar" });
+    const apply = h("button", { class: "button button--secondary button--sm", type: "button", text: "Probar" });
     apply.addEventListener("click", () => applyAction(action, recs.probability));
     list.append(
       h(
@@ -562,12 +566,7 @@ function showRecommendations(recs) {
           h("b", { text: formatPercent(action.probability, 0) }),
         ),
         apply,
-        h(
-          "span",
-          { class: "rec-bar", "aria-hidden": "true" },
-          h("i", { class: "from", style: `width: ${recs.probability * 100}%` }),
-          h("i", { class: "to", style: `width: ${action.probability * 100}%` }),
-        ),
+        makeMeter(action.probability, { risk: action.risk_level }),
       ),
     );
   }
@@ -617,11 +616,19 @@ const sampleButtons = [];
 
 /** Marca el botón del cliente cargado (o ninguno, si se abrió otro). */
 function pressSample(button) {
-  for (const other of sampleButtons) other.setAttribute("aria-pressed", String(other === button));
+  for (const other of sampleButtons) {
+    other.setAttribute("aria-pressed", String(other === button));
+    other.dataset.selected = other === button; // así lo marca HeroUI
+  }
 }
 
 function sampleButton(label, kind, load) {
-  const button = h("button", { class: "chip", type: "button", "aria-pressed": "false" }, icon(SAMPLE_ICONS[kind]), label);
+  const button = h(
+    "button",
+    { class: "toggle-button toggle-button--sm", type: "button", "aria-pressed": "false" },
+    icon(SAMPLE_ICONS[kind]),
+    label,
+  );
   button.addEventListener("click", async () => {
     try {
       await load();
@@ -645,7 +652,7 @@ async function buildSamples() {
     for (const sample of samples) {
       const button = sampleButton(sample.label, sample.kind, async () => loadSample(sample));
       bar.append(button);
-      if (sample.id === baseline.info.id) button.setAttribute("aria-pressed", "true");
+      if (sample.id === baseline.info.id) pressSample(button);
     }
     bar.append(sampleButton("Al azar", "random", async () => loadSample(await getRandomSample())));
   } catch {
@@ -657,9 +664,10 @@ async function buildSamples() {
 
 const mini = $("#mini-result");
 mini.classList.add("on");
+// Solo se ve cuando el anillo del resultado no está en pantalla
 new IntersectionObserver(([entry]) => mini.classList.toggle("is-away", entry.isIntersecting), {
   threshold: 0.15,
-}).observe(result);
+}).observe($("#r-ring"));
 $("#mini-go").addEventListener("click", () => {
   result.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" });
 });
@@ -667,16 +675,16 @@ $("#mini-go").addEventListener("click", () => {
 // --- Al abrir la página ---------------------------------------------------------
 
 /**
- * Cliente que llega de Por lotes: predict.html#cliente=<JSON con los 12 campos de la API>.
+ * Cliente que llega de Por lotes o de Inicio: predict.html#cliente=<JSON con los 12 campos de la API>.
  * Devuelve null si no hay uno o no se puede leer.
  */
 function customerFromLink() {
   const params = new URLSearchParams(location.hash.slice(1));
   if (!params.has("cliente")) return null;
   try {
-    const { id, actual, customer: payload } = JSON.parse(params.get("cliente"));
+    const { id, actual, label, customer: payload } = JSON.parse(params.get("cliente"));
     if (!API_FIELDS.every((field) => field in payload)) return null;
-    return { data: fromApiPayload(payload), info: { id: id ?? "sin ID", label: "Cliente del lote", actual } };
+    return { data: fromApiPayload(payload), info: { id: id ?? "sin ID", label: label ?? "Cliente del lote", actual } };
   } catch {
     return null;
   }

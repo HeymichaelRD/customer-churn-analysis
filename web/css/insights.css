@@ -20,51 +20,18 @@
 
 /* --- Explorador: pestañas y hallazgo en una frase ------------------------ */
 .explorer {
-  padding: clamp(22px, 3vw, 34px);
-  border-radius: var(--r-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
   display: grid;
   gap: 24px;
+  padding: clamp(20px, 3vw, 34px);
+  border-radius: var(--r-xl);
   min-width: 0;
 }
 
-.tabs {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: 0 -4px;
-  padding: 2px 4px;
-}
-
-.tabs::-webkit-scrollbar {
-  display: none;
-}
-
-.tab {
-  flex: none;
-  height: 34px;
-  padding: 0 15px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--fill);
-  color: var(--fg);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 0.2s var(--ease),
-    color 0.2s var(--ease);
-}
-
-.tab:hover {
-  background: var(--fill-2);
-}
-
-.tab[aria-selected="true"] {
-  background: var(--invert-bg);
-  color: var(--invert-fg);
+/* En la computadora los criterios caben en dos líneas; en el celular se deslizan */
+@media (min-width: 821px) {
+  .explorer .toggle-row {
+    flex-wrap: wrap;
+  }
 }
 
 .insight {
@@ -77,14 +44,10 @@
   min-height: 2.4em;
 }
 
-.insight em {
-  font-style: normal;
-  color: var(--accent-text);
-}
-
 /* --- Gráfico de barras, hecho con HTML y CSS ----------------------------- */
 .chart {
   --label-w: 190px;
+  --value-w: 56px; /* espacio para el número de la barra más larga */
   display: grid;
   grid-template-columns: var(--label-w) minmax(0, 1fr);
   column-gap: 18px;
@@ -99,10 +62,19 @@
   }
 }
 
+@media (max-width: 360px) {
+  .chart {
+    --label-w: 88px;
+    --value-w: 50px;
+    column-gap: 8px;
+  }
+}
+
 .plot-layer {
   grid-column: 2;
   grid-row: 1 / -1;
   position: relative;
+  margin-right: var(--value-w);
   pointer-events: none;
 }
 
@@ -168,6 +140,7 @@
   align-items: center;
   gap: 8px;
   padding-block: 9px;
+  padding-right: var(--value-w);
   position: relative;
   z-index: 1;
   outline: none;
@@ -180,14 +153,24 @@
 }
 
 .bar {
+  flex: none;
   height: 24px;
   width: 0;
   border-radius: 0 4px 4px 0;
-  background: var(--accent);
+  background: var(--viz-down);
   transition:
     width 0.7s cubic-bezier(0.2, 0.85, 0.2, 1),
     opacity 0.2s,
     filter 0.2s;
+}
+
+.bar.up,
+.legend i.up {
+  background: var(--viz-up);
+}
+
+.legend i.down {
+  background: var(--viz-down);
 }
 
 .bar-track:hover .bar,
@@ -196,6 +179,9 @@
 }
 
 .bar-value {
+  margin-left: -4px;
+  padding-inline: 4px;
+  background: var(--surface); /* tapa la línea del promedio */
   font-size: 14px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -204,6 +190,7 @@
 
 .axis {
   grid-column: 2;
+  margin-right: var(--value-w);
   position: relative;
   height: 22px;
   margin-top: 4px;
@@ -222,6 +209,13 @@
   transform: none;
 }
 
+/* En el celular no caben todas las marcas del eje */
+@media (max-width: 560px) {
+  .axis span:nth-child(even) {
+    display: none;
+  }
+}
+
 .chart-foot {
   display: flex;
   flex-wrap: wrap;
@@ -232,7 +226,9 @@
 
 /* --- Tabla con los mismos datos del gráfico ------------------------------ */
 .data-table {
-  margin-top: 4px;
+  border-radius: var(--r-md);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  overflow: hidden;
 }
 
 .data-table table {
@@ -244,16 +240,26 @@
   padding: 10px 12px;
 }
 
-/* --- Arma un segmento ---------------------------------------------------- */
+@media (max-width: 560px) {
+  .data-table td,
+  .data-table th {
+    padding-inline: 8px;
+  }
+
+  .data-table td:first-child,
+  .data-table th {
+    white-space: normal;
+  }
+}
+
+/* --- Arma un grupo ---------------------------------------------------- */
 .builder {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: clamp(20px, 4vw, 48px);
   margin-top: 18px;
-  padding: clamp(22px, 3vw, 34px);
+  padding: clamp(20px, 3vw, 34px);
   border-radius: var(--r-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
 }
 
 @media (max-width: 860px) {
@@ -276,7 +282,7 @@
 }
 
 .builder-title {
-  font-size: 28px;
+  font-size: 26px;
   letter-spacing: -0.035em;
 }
 
@@ -287,7 +293,6 @@
 
 .builder-reset {
   justify-self: start;
-  padding-left: 0;
 }
 
 .chip-group {
@@ -296,11 +301,9 @@
 }
 
 .chip-group > span {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--fg-2);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  color: var(--fg);
 }
 
 .chip-row {
@@ -309,28 +312,20 @@
   gap: 6px;
 }
 
-.chip-row .chip {
-  box-shadow: none;
-  background: var(--fill);
-}
-
-.chip-row .chip:hover {
-  background: var(--fill-2);
-}
-
-.chip-row .chip[aria-pressed="true"] {
-  background: var(--invert-bg);
-  color: var(--invert-fg);
-}
-
 .builder-out {
   display: grid;
   gap: 16px;
   align-content: center;
   padding: clamp(20px, 3vw, 30px);
   border-radius: var(--r-lg);
-  background: var(--bg);
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--hairline);
   min-width: 0;
+}
+
+.builder-out .waffle {
+  --cols: 25;
+  gap: 3px;
 }
 
 .big-pct {
@@ -359,8 +354,12 @@
   display: block;
   height: 14px;
   border-radius: 0 4px 4px 0;
-  background: var(--accent);
+  background: var(--viz-down);
   transition: width 0.6s var(--ease);
+}
+
+.compare-row i.up {
+  background: var(--viz-up);
 }
 
 .compare-row i.avg {
@@ -374,32 +373,77 @@
   font-variant-numeric: tabular-nums;
 }
 
+.compare-row > span:nth-child(2) {
+  display: block;
+  min-width: 0;
+}
+
 /* --- Segmentos de K-Means ------------------------------------------------ */
+#segments-section {
+  scroll-margin-top: 40px;
+}
+
+#segments-section {
+  padding-bottom: 0;
+}
+
 .segments {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
 
 .segment-card {
   display: grid;
-  gap: 12px;
+  gap: 18px;
   align-content: start;
-  padding: 22px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
+  padding: 24px;
 }
 
-.segment-card h3 {
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
+.segment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
 }
 
-.segment-card p {
-  font-size: 14px;
-  color: var(--fg-2);
+.segment-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 21px;
+  letter-spacing: -0.025em;
+}
+
+/* El color del segmento: el mismo punto que en Predecir y Por lotes */
+.segment-head .dot {
+  width: 12px;
+  height: 12px;
+  background: var(--c);
+}
+
+.segment-body {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 14px 24px;
+  align-items: start;
+}
+
+.segment-body .waffle {
+  --cols: 10;
+  grid-row: span 2;
+  margin-top: 3px;
+}
+
+.segment-facts {
+  display: grid;
+  gap: 12px;
+}
+
+.segment-cap {
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .segment-card dl {
@@ -410,40 +454,66 @@
 }
 
 .segment-card dt {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--fg-3);
 }
 
 .segment-card dd {
   margin: 0;
-  font-size: 20px;
-  font-weight: 650;
-  font-variant-numeric: tabular-nums;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
 }
 
-.seg-bar {
-  height: 6px;
-  border-radius: 6px;
-  background: var(--fill);
-  overflow: hidden;
+.segment-traits {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--fg-2);
 }
 
-.seg-bar i {
-  display: block;
-  height: 100%;
-  border-radius: 6px;
-  background: var(--risk-low);
+.segment-traits li {
+  position: relative;
+  padding-left: 14px;
 }
 
-.seg-bar[data-risk="medium"] i {
-  background: var(--risk-medium);
+.segment-traits li::before {
+  content: "";
+  position: absolute;
+  top: 0.62em;
+  left: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--fg-3);
 }
 
-.seg-bar[data-risk="high"] i {
-  background: var(--risk-high);
+@media (max-width: 900px) {
+  .segments {
+    grid-template-columns: 1fr;
+  }
 }
 
-.compare-row > span:nth-child(2) {
-  display: block;
-  min-width: 0;
+@media (max-width: 480px) {
+  .segment-card {
+    padding: 20px 18px;
+  }
+
+  .segment-body {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .segment-body .waffle {
+    grid-row: auto;
+  }
+
+  .segment-traits {
+    grid-column: 1 / -1;
+  }
 }

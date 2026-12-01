@@ -11,9 +11,8 @@ Cada fila se valida con las mismas reglas de POST /predict. Las filas con error 
 informan, pero no detienen el resto.
 """
 
+import csv
 import io
-
-import pandas as pd
 
 import model_service
 from schema import SERVICE_COUNTS, FIELD_NAMES, ValidationError, validate_customer
@@ -26,12 +25,20 @@ BASE_FIELDS = [name for name in FIELD_NAMES if name not in SERVICE_COUNTS]
 INTEGER_FIELDS = {"SeniorCitizen", "tenure", *SERVICE_COUNTS}
 NUMBER_FIELDS = {"MonthlyCharges"}
 
+# Los seis servicios de internet y los valores que pueden traer en el dataset.
+SERVICES = [service for names in model_service.COUNTED_SERVICES.values() for service in names]
+SERVICE_VALUES = {"Yes", "No", "No internet service"}
+
 
 class BatchError(Exception):
     """El archivo no se puede procesar (no es un CSV, faltan columnas...)."""
 
 
 def _read_csv(data):
+    """Los títulos y las filas del CSV: (columnas, [(número de fila, {columna: texto} o None)], separador).
+
+    Una fila con más valores que títulos queda en None: no se sabe qué valor sobra.
+    """
     if not data:
         raise BatchError("El archivo está vacío")
     # utf-8-sig quita la marca (BOM) que agrega Excel. Si no es UTF-8, se lee como latin-1:
@@ -40,38 +47,68 @@ def _read_csv(data):
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
         text = data.decode("latin-1")
+
+    # Excel separa con ";" en los equipos que usan la coma para los decimales.
+    first_line = text.lstrip().split("\n", 1)[0]
+    separator = ";" if first_line.count(";") > first_line.count(",") else ","
+    reader = csv.reader(io.StringIO(text, newline=""), delimiter=separator, skipinitialspace=True, strict=True)
+    columns, rows = None, []
     try:
-        df = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False, skipinitialspace=True)
-    except (pd.errors.ParserError, pd.errors.EmptyDataError) as error:
+        for values in reader:
+            if not any(value.strip() for value in values):
+                continue  # una línea en blanco
+            if columns is None:
+                columns = [value.strip() for value in values]
+                while columns and not columns[-1]:
+                    columns.pop()  # los títulos terminan en coma
+                continue
+            while len(values) > len(columns) and not values[-1].strip():
+                values.pop()  # la fila termina en coma
+            if len(values) > len(columns):
+                rows.append((reader.line_num, None))
+            else:
+                values += [""] * (len(columns) - len(values))
+                rows.append((reader.line_num, dict(zip(columns, values))))
+            if len(rows) > MAX_ROWS:
+                raise BatchError(f"El CSV tiene más de {MAX_ROWS:,} filas, que es el máximo")
+    except csv.Error as error:
         raise BatchError("No se pudo leer el CSV: revisa que las columnas estén separadas por comas") from error
-    df.columns = [str(c).strip() for c in df.columns]
-    if df.empty:
-        raise BatchError("El CSV no tiene filas de clientes")
-    if len(df) > MAX_ROWS:
-        raise BatchError(f"El CSV tiene {len(df):,} filas; el máximo es {MAX_ROWS:,}")
-    return df
+
+    if columns is None:
+        raise BatchError("El archivo está vacío")
+    repeated = sorted({column for column in columns if column and columns.count(column) > 1})
+    if repeated:
+        raise BatchError(f"El CSV tiene columnas repetidas: {', '.join(repeated)}")
+    return columns, rows, separator
 
 
-def _prepare(df):
-    """Revisa las columnas y, si hace falta, calcula los conteos desde los seis servicios."""
-    missing = [c for c in BASE_FIELDS if c not in df.columns]
+def _check_columns(columns):
+    """Revisa que estén las columnas. Devuelve True si los conteos hay que calcularlos con los seis servicios."""
+    missing = [c for c in BASE_FIELDS if c not in columns]
     if missing:
         raise BatchError(f"Al CSV le faltan columnas: {', '.join(missing)}")
-    if not all(c in df.columns for c in SERVICE_COUNTS):
-        services = [s for names in model_service.COUNTED_SERVICES.values() for s in names]
-        absent = [s for s in services if s not in df.columns]
-        if absent:
-            raise BatchError(
-                "El CSV necesita SecuritySupportCount y StreamingServicesCount, "
-                f"o las seis columnas de servicios de internet (faltan: {', '.join(absent)})"
-            )
-        df = df.copy()
-        for name, names in model_service.COUNTED_SERVICES.items():
-            df[name] = (df[names].apply(lambda col: col.str.strip()) == "Yes").sum(axis=1).astype(str)
-    return df
+    if all(c in columns for c in SERVICE_COUNTS):
+        return False
+    absent = [s for s in SERVICES if s not in columns]
+    if absent:
+        raise BatchError(
+            "El CSV necesita SecuritySupportCount y StreamingServicesCount, "
+            f"o las seis columnas de servicios de internet (faltan: {', '.join(absent)})"
+        )
+    return True
 
 
-def _convert(field, text):
+def _add_counts(row):
+    """Calcula los dos conteos con los seis servicios, igual que la página."""
+    for service in SERVICES:
+        # Sin esta revisión, un "yes" o un "Sí" contaría como que NO tiene el servicio.
+        if row[service].strip() not in SERVICE_VALUES:
+            raise ValidationError(f"El campo {service} tiene un valor no permitido", service)
+    for name, services in model_service.COUNTED_SERVICES.items():
+        row[name] = str(sum(row[service].strip() == "Yes" for service in services))
+
+
+def _convert(field, text, separator):
     """Texto del CSV → el tipo del contrato. Si no se puede, deja el texto: la validación lo rechaza."""
     text = text.strip()
     if field in INTEGER_FIELDS:
@@ -82,7 +119,8 @@ def _convert(field, text):
         return int(number) if number.is_integer() else number
     if field in NUMBER_FIELDS:
         try:
-            return float(text)
+            # Si se separa con ";", los decimales van con coma: 89,10
+            return float(text.replace(",", ".") if separator == ";" else text)
         except ValueError:
             return text
     return text
@@ -95,23 +133,28 @@ def _actual(value):
 
 def predict_csv(data, source):
     """Lee el CSV (bytes), predice cada fila válida y resume los resultados."""
-    df = _prepare(_read_csv(data))
-    has_id = "customerID" in df.columns
-    has_churn = "Churn" in df.columns
+    columns, rows, separator = _read_csv(data)
+    if columns and not rows:
+        _check_columns(columns)
+        raise BatchError("El CSV no tiene filas de clientes")
+    needs_counts = _check_columns(columns)
+    has_churn = "Churn" in columns
 
     valid, errors = [], []
-    for position, row in enumerate(df.to_dict("records")):
-        line = position + 2  # la fila 1 del archivo son los títulos
-        payload = {field: _convert(field, str(row[field])) for field in FIELD_NAMES}
+    for line, row in rows:
         try:
-            customer = validate_customer(payload)
+            if row is None:
+                raise ValidationError("La fila tiene más valores que columnas el archivo", None)
+            if needs_counts:
+                _add_counts(row)
+            customer = validate_customer({field: _convert(field, row[field], separator) for field in FIELD_NAMES})
         except ValidationError as error:
             errors.append({"row": line, "field": error.field, "error": error.message})
             continue
         valid.append(
             {
                 "row": line,
-                "id": row["customerID"].strip() if has_id and row["customerID"].strip() else None,
+                "id": row.get("customerID", "").strip() or None,
                 "actual_churn": _actual(row["Churn"]) if has_churn else None,
                 "customer": customer,
             }
@@ -139,7 +182,7 @@ def predict_csv(data, source):
 
     return {
         "source": source,
-        "summary": _summary(len(df), results, len(errors)),
+        "summary": _summary(len(rows), results, len(errors)),
         "results": results,
         "errors": errors[:MAX_ERRORS_LISTED],
         "model_version": model_service.model_version(),

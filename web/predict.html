@@ -7,11 +7,13 @@
     <meta name="description" content="Estima el riesgo de que un cliente abandone la empresa." />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230071e3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 7 9 13 13 9 21 17'/%3E%3Cpolyline points='15 17 21 17 21 11'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233d3ad6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 7 9 13 13 9 21 17'/%3E%3Cpolyline points='15 17 21 17 21 11'/%3E%3C/svg%3E"
     />
     <!-- Tema claro u oscuro: va primero para que la página no parpadee -->
     <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="vendor/heroui/heroui.min.css" />
     <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/heroui-theme.css" />
     <link rel="stylesheet" href="css/predict.css" />
     <script type="module" src="js/common.js"></script>
     <script type="module" src="js/predict.js"></script>
@@ -77,7 +79,7 @@
           <!-- js/predict.js arma el formulario con FIELD_GROUPS y FIELDS de js/labels.js -->
           <form class="form" id="predict-form" aria-label="Datos del cliente" novalidate></form>
 
-          <aside class="result is-stale" id="result" aria-label="Resultado de la predicción">
+          <aside class="result card card--default is-stale" id="result" aria-label="Resultado de la predicción">
             <div class="result-top">
               <div class="result-who">
                 <b id="r-who">Cliente de ejemplo</b>
@@ -87,7 +89,7 @@
             </div>
             <div class="ring-box" id="r-ring"></div>
             <div class="result-verdict">
-              <span class="badge" id="r-badge" hidden></span>
+              <span class="chip chip--soft chip--lg" id="r-badge" hidden></span>
               <p id="r-verdict">Calculando…</p>
               <span class="delta" id="r-delta" hidden></span>
               <div class="scale" aria-label="Niveles de riesgo">
@@ -96,11 +98,11 @@
                 <span><i class="dot" data-risk="high"></i>Alto ≥ 60%</span>
               </div>
             </div>
-            <div class="alert alert-error result-error" id="r-error" role="alert" hidden>
+            <div class="alert alert--danger result-error" id="r-error" role="alert" hidden>
               <span id="r-error-text"></span>
               <button class="text-btn" type="button" id="r-retry">Intentar de nuevo</button>
             </div>
-            <hr />
+            <div class="separator" role="separator"></div>
             <dl class="kv">
               <div>
                 <dt>Ingreso en riesgo</dt>
@@ -113,15 +115,14 @@
             </dl>
             <!-- Segmento K-Means que devuelve POST /predict. Se oculta si la API no lo envía. -->
             <div class="segment" id="r-segment" hidden>
-              <hr />
               <span class="segment-label">Segmento del cliente</span>
-              <b class="segment-name" id="r-segment-name"></b>
+              <b class="segment-name"><i class="dot" aria-hidden="true"></i><span id="r-segment-name"></span></b>
               <p class="segment-desc" id="r-segment-desc"></p>
               <p class="segment-note">Grupo de clientes parecidos en antigüedad, cargo mensual, tipo de contrato y tipo de internet.</p>
             </div>
             <!-- Si el cliente es real y no se cambió nada: qué pasó de verdad y si el modelo acertó -->
-            <div class="truth" id="r-truth" hidden></div>
-            <hr />
+            <div class="truth alert" id="r-truth" hidden></div>
+            <div class="separator" role="separator"></div>
             <!-- Acciones de retención de POST /recommendations: las 3 que más bajan el riesgo -->
             <div class="recs-head">
               <h3>Cómo retenerlo</h3>
@@ -143,8 +144,8 @@
       <!-- Barra con el resultado, en el celular, cuando el resultado no se ve -->
       <div class="mini-result" id="mini-result" aria-hidden="true">
         <b id="mini-value">—</b>
-        <span class="badge" id="mini-badge" hidden></span>
-        <button class="btn btn-sm btn-primary" type="button" id="mini-go" tabindex="-1">Ver resultado</button>
+        <span class="chip chip--soft" id="mini-badge" hidden></span>
+        <button class="button button--primary button--sm" type="button" id="mini-go" tabindex="-1">Ver resultado</button>
       </div>
     </main>
 

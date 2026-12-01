@@ -268,3 +268,57 @@ def test_batch_too_big_says_the_limit(client):
     response = upload(client, "x" * (5 * 1024 * 1024 + 1))
     assert response.status_code == 413
     assert "5 MB" in response.get_json()["error"]
+
+
+# --- CSV que antes daban un resultado equivocado o un error confuso ---------
+
+SERVICES_HEADER = (
+    "gender,SeniorCitizen,Partner,Dependents,tenure,InternetService,OnlineSecurity,OnlineBackup,DeviceProtection,"
+    "TechSupport,StreamingTV,StreamingMovies,Contract,PaperlessBilling,PaymentMethod,MonthlyCharges\n"
+)
+
+
+@pytest.mark.parametrize("value", ["yes", "Sí", "1", ""])
+def test_batch_rejects_unknown_service_values(client, value):
+    # Antes contaba como que el cliente NO tenía el servicio, sin avisar.
+    row = f"Female,0,Yes,No,1,DSL,No,{value},No,No,No,No,Month-to-month,Yes,Electronic check,29.85\n"
+    body = upload(client, SERVICES_HEADER + row).get_json()
+    assert body["summary"]["predicted"] == 0
+    assert body["errors"][0]["field"] == "OnlineBackup"
+
+
+def test_batch_reads_semicolons_and_decimal_commas(client):
+    text = (CSV_HEADER + _row()).replace(",", ";").replace("29.85", "29,85")
+    result = upload(client, text).get_json()["results"][0]
+    assert result["customer"] == VALID_CUSTOMER
+
+
+def test_batch_ignores_trailing_commas(client):
+    body = upload(client, CSV_HEADER + _row().replace("\n", ",\n") * 2).get_json()
+    assert body["summary"]["predicted"] == 2
+    assert body["results"][0]["customer"] == VALID_CUSTOMER
+
+
+def test_batch_reports_rows_with_too_many_values(client):
+    body = upload(client, CSV_HEADER + _row().replace("\n", ",sobra\n") + _row(customer_id="X-2")).get_json()
+    assert body["summary"]["predicted"] == 1
+    assert body["errors"][0]["row"] == 2
+    assert "más valores" in body["errors"][0]["error"]
+
+
+def test_batch_skips_blank_lines_and_keeps_the_row_numbers(client):
+    body = upload(client, CSV_HEADER + "\n" + _row()).get_json()
+    assert [r["row"] for r in body["results"]] == [3]
+
+
+def test_batch_rejects_repeated_columns(client):
+    response = upload(client, CSV_HEADER.replace("Churn", "gender") + _row())
+    assert response.status_code == 400
+    assert "repetidas: gender" in response.get_json()["error"]
+
+
+def test_security_groups_separate_customers_without_internet(client):
+    dimensions = client.get("/insights").get_json()["dimensions"]
+    groups = {g["label"]: g for g in next(d for d in dimensions if d["id"] == "SecurityLevel")["groups"]}
+    assert groups["Sin internet"]["customers"] == 1526
+    assert groups["Con internet, ninguno"]["customers"] == 1267

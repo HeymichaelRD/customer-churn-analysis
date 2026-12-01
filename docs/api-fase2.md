@@ -76,7 +76,8 @@ Recibe los mismos 12 campos que `/predict` y responde las acciones que **más ba
    | Ofrecer un contrato de dos años | Si el contrato no es de dos años | `Contract: "Two year"` |
    | Pasar el pago a automático | Si no paga en automático | `PaymentMethod: "Credit card (automatic)"` |
    | Sumar un servicio de seguridad o soporte | Si tiene internet y menos de 4 | `SecuritySupportCount + 1` |
-   | Bajar el cargo mensual un 10% | Siempre | `MonthlyCharges × 0.9` |
+
+   No se ofrece un descuento: con este modelo, bajar el cargo mensual no baja el riesgo.
 
 2. Predice al cliente original y a una copia con cada acción aplicada, **en una sola llamada al modelo**.
 3. Descarta las acciones que bajan menos de 1 punto y devuelve **las 3 mejores**, de mayor a menor efecto.
@@ -169,7 +170,7 @@ Lo que se agregó al formulario en vivo de la Fase 1:
 pytest
 ```
 
-Deben pasar **88 pruebas** en total. Las de esta fase están en `tests/test_phase2.py`: que las cifras de `/insights` coincidan con el dataset, que los ejemplos sean del nivel que dicen, que las recomendaciones bajen de verdad el riesgo y vengan ordenadas, y que no se ofrezca lo que el cliente ya tiene.
+Deben pasar **98 pruebas** en total. Las de esta fase están en `tests/test_phase2.py`: que las cifras de `/insights` coincidan con el dataset, que los ejemplos sean del nivel que dicen, que las recomendaciones bajen de verdad el riesgo y vengan ordenadas, y que no se ofrezca lo que el cliente ya tiene.
 
 **A mano**, con la API encendida:
 

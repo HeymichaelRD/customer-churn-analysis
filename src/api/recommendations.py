@@ -1,6 +1,6 @@
 """POST /recommendations: las acciones de retención que más bajan el riesgo de un cliente.
 
-Cada acción cambia uno o dos datos del cliente (por ejemplo, el contrato). La API predice
+Cada acción cambia un dato del cliente (por ejemplo, el contrato). La API predice
 al cliente con cada acción aplicada, en una sola llamada al modelo, y devuelve las que más
 bajan la probabilidad, de mayor a menor efecto.
 
@@ -40,10 +40,7 @@ def _actions(customer):
              "Por ejemplo, soporte técnico o seguridad en línea, sin costo por un tiempo.",
              {"SecuritySupportCount": customer["SecuritySupportCount"] + 1})
         )
-    actions.append(
-        ("discount", "Bajar el cargo mensual un 10%", "Un descuento de fidelidad sobre lo que paga cada mes.",
-         {"MonthlyCharges": round(customer["MonthlyCharges"] * 0.9, 2)})
-    )
+    # No hay una acción de descuento: con este modelo, bajar el cargo mensual no baja el riesgo.
     return actions
 
 

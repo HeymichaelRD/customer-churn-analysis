@@ -101,7 +101,7 @@ La página sigue mostrando los seis servicios uno por uno (es más claro para el
 
 ## ✅ Calidad
 
-- **88 pruebas automáticas** (`pytest`):
+- **98 pruebas automáticas** (`pytest`):
 
   | Archivo | Qué prueba |
   |---|---|

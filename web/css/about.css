@@ -12,49 +12,47 @@
 /* --- Flujo del proyecto -------------------------------------------------- */
 .flow {
   display: grid;
-  grid-template-columns: repeat(6, minmax(150px, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 10px;
-  overflow-x: auto;
-  margin: -4px;
-  padding: 4px 4px 10px;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
 .flow li {
-  position: relative;
   display: grid;
   gap: 6px;
   align-content: start;
-  padding: 18px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
-  min-width: 150px;
+  padding: 18px 16px;
 }
 
 .flow .step-n {
-  width: 26px;
-  height: 26px;
-  font-size: 13px;
-  margin-bottom: 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
 }
 
 .flow b {
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 650;
+  line-height: 1.25;
   letter-spacing: -0.02em;
 }
 
 .flow span {
   font-size: 13px;
+  line-height: 1.4;
   color: var(--fg-2);
 }
 
 .flow code {
+  margin-top: 2px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--fg-3);
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
 .flow li.is-here {
@@ -63,12 +61,40 @@
     var(--shadow-card);
 }
 
+@media (max-width: 1080px) {
+  .flow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* En el celular, una lista vertical */
+@media (max-width: 640px) {
+  .flow {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .flow li {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 2px 6px;
+    padding: 14px 16px;
+  }
+
+  .flow .step-n {
+    grid-row: 1 / 4;
+    padding-top: 3px;
+  }
+
+  .flow li > :not(.step-n) {
+    grid-column: 2;
+  }
+}
+
 /* --- El modelo: métricas ------------------------------------------------- */
 .model-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
   gap: 18px;
-  align-items: start;
 }
 
 @media (max-width: 900px) {
@@ -78,21 +104,21 @@
 }
 
 .panel {
-  padding: clamp(22px, 3vw, 32px);
-  border-radius: var(--r-xl);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
   display: grid;
   gap: 18px;
   align-content: start;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: var(--r-xl);
   min-width: 0;
 }
 
-/* Etiqueta azul con la versión del modelo, por ejemplo "Modelo demo" */
-.badge-model {
-  --risk-soft: var(--accent-soft);
-  --risk-text: var(--accent-text);
-  padding-left: 12px;
+/* Etiqueta con la versión del modelo, por ejemplo "telco_churn_logistic" */
+.model-chip {
+  justify-self: start;
+  max-width: 100%;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0;
 }
 
 .metrics {
@@ -159,9 +185,13 @@
   border-right: 1px solid var(--fg-3);
 }
 
+/* --w es el tamaño de la barra, de 0 a 1. Se reserva el espacio del número, para que
+   todas las barras usen la misma escala. */
 .div-chart .neg i,
 .div-chart .pos i {
   display: block;
+  flex: none;
+  width: calc((100% - 72px) * var(--w));
   height: 18px;
   transition: width 0.7s var(--ease);
 }
@@ -186,12 +216,81 @@
   white-space: nowrap;
 }
 
+/* En el celular, el nombre va encima de su barra */
+@media (max-width: 560px) {
+  .div-chart {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .div-chart .lbl {
+    grid-column: 1 / -1;
+    padding: 8px 0 0;
+  }
+}
+
 .legend i.down {
   background: var(--viz-down);
 }
 
 .legend i.up {
   background: var(--viz-up);
+}
+
+/* --- El modelo de segmentación -------------------------------------------- */
+.kmeans {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 24px clamp(24px, 4vw, 48px);
+  align-items: center;
+  margin-top: 18px;
+  padding: clamp(20px, 3vw, 32px);
+  border-radius: var(--r-xl);
+}
+
+.kmeans-copy {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.kmeans-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kmeans-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px 12px;
+  font-size: 14px;
+}
+
+.kmeans-list b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.kmeans-list .bar {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--fill);
+}
+
+.kmeans-list .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--c);
+}
+
+@media (max-width: 900px) {
+  .kmeans {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* --- Equipos ------------------------------------------------------------- */
@@ -206,9 +305,6 @@
   gap: 6px;
   align-content: start;
   padding: 20px;
-  border-radius: var(--r-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-card);
 }
 
 .team b {
@@ -231,6 +327,10 @@
 
 .team .people {
   color: var(--fg);
+}
+
+.team .people.is-pending {
+  color: var(--fg-3);
 }
 
 /* --- Límites ------------------------------------------------------------- */

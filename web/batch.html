@@ -10,11 +10,13 @@
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230071e3' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 7 9 13 13 9 21 17'/%3E%3Cpolyline points='15 17 21 17 21 11'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233d3ad6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='3 7 9 13 13 9 21 17'/%3E%3Cpolyline points='15 17 21 17 21 11'/%3E%3C/svg%3E"
     />
     <!-- Tema claro u oscuro: va primero para que la página no parpadee -->
     <script src="js/theme.js"></script>
+    <link rel="stylesheet" href="vendor/heroui/heroui.min.css" />
     <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/heroui-theme.css" />
     <link rel="stylesheet" href="css/batch.css" />
     <script type="module" src="js/common.js"></script>
     <script type="module" src="js/batch.js"></script>
@@ -71,42 +73,44 @@
 
       <div class="wrap">
         <!-- Zona para soltar el CSV. js/batch.js lo envía a POST /predict/batch. -->
-        <div class="drop" id="drop">
-          <span class="drop-icon">
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-upload" /></svg>
-          </span>
-          <div class="drop-copy">
-            <b>Suelta aquí tu archivo CSV</b>
-            <span class="muted small">
-              Hasta 5 MB. Con las columnas del dataset, o con los 12 campos del contrato (descarga la plantilla).
+        <div class="card card--default drop-card">
+          <div class="drop" id="drop">
+            <span class="drop-icon">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-upload" /></svg>
             </span>
+            <div class="drop-copy">
+              <b>Suelta aquí tu archivo CSV</b>
+              <span class="muted small">
+                Hasta 5 MB. Con las columnas del dataset, o con los 12 campos del contrato (descarga la plantilla).
+              </span>
+            </div>
+            <div class="drop-actions">
+              <button class="button button--primary" type="button" id="choose">Elegir archivo</button>
+              <button class="button button--secondary" type="button" id="use-dataset">Usar el dataset completo</button>
+              <button class="button button--tertiary" type="button" id="template">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-download" /></svg>
+                Plantilla
+              </button>
+            </div>
+            <input class="sr-only" type="file" id="file" accept=".csv,text/csv" tabindex="-1" aria-hidden="true" />
           </div>
-          <div class="drop-actions">
-            <button class="btn btn-sm btn-primary" type="button" id="choose">Elegir archivo</button>
-            <button class="btn btn-sm btn-tinted" type="button" id="use-dataset">Usar el dataset completo</button>
-            <button class="btn btn-sm btn-plain" type="button" id="template">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-download" /></svg>
-              Plantilla
-            </button>
-          </div>
-          <input class="sr-only" type="file" id="file" accept=".csv,text/csv" tabindex="-1" aria-hidden="true" />
-        </div>
 
-        <div class="progress" id="progress" hidden>
-          <span class="caption" id="progress-text">Analizando…</span>
-          <div class="progress-track"><i id="progress-bar"></i></div>
+          <div class="progress-bar progress-bar--sm" id="progress" hidden>
+            <span class="progress-label caption" id="progress-text">Analizando…</span>
+            <div class="progress-bar__track"><div class="progress-bar__fill" id="progress-bar"></div></div>
+          </div>
+          <div class="alert alert--danger error-box" id="batch-error" role="alert" hidden></div>
         </div>
-        <div class="alert alert-error" id="batch-error" role="alert" hidden></div>
 
         <section id="batch-results" aria-labelledby="results-title" hidden>
           <div class="results-head">
             <h2 class="h2" id="results-title">Resultados</h2>
             <div class="results-actions">
-              <span class="source-pill">
+              <span class="chip chip--lg source-pill">
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-db" /></svg>
                 <b id="source"></b>
               </span>
-              <button class="btn btn-sm btn-tinted" type="button" id="download">
+              <button class="button button--secondary" type="button" id="download">
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-download" /></svg>
                 Descargar CSV
               </button>
@@ -115,7 +119,7 @@
 
           <div class="tiles" id="tiles"></div>
 
-          <div class="mix">
+          <div class="card card--default mix">
             <div class="mix-head">
               <b>Clientes por nivel de riesgo</b>
               <div class="legend">
@@ -127,28 +131,31 @@
             <div class="mix-bar" id="mix-bar"></div>
           </div>
 
-          <div class="table-tools">
-            <div class="filter-slot" id="filter-slot"></div>
-            <label class="search">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-search" /></svg>
-              <span class="sr-only">Buscar por ID de cliente</span>
-              <input class="input" type="search" id="search" placeholder="Buscar por ID" autocomplete="off" />
-            </label>
-          </div>
-
-          <div class="table-card">
+          <div class="card card--default table-card">
+            <!-- js/batch.js pone aquí el filtro por riesgo y la lista de segmentos -->
+            <div class="table-tools">
+              <div class="filter-slot" id="filter-slot"></div>
+              <div class="segment-slot" id="segment-slot"></div>
+              <label class="search-field search">
+                <span class="sr-only">Buscar por ID de cliente</span>
+                <span class="search-field__group">
+                  <svg class="ico search-field__search-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="img/icons.svg#i-search" /></svg>
+                  <input class="search-field__input" type="search" id="search" placeholder="Buscar por ID" autocomplete="off" />
+                </span>
+              </label>
+            </div>
             <div class="table-scroll">
               <table class="rank-table">
                 <caption class="sr-only">Clientes ordenados por probabilidad de abandono. Cada fila abre al cliente en Predecir.</caption>
                 <thead>
                   <tr>
-                    <th scope="col">#</th>
+                    <th scope="col" class="r">#</th>
                     <th scope="col">Cliente</th>
                     <th scope="col">Probabilidad</th>
                     <th scope="col">Segmento</th>
-                    <th scope="col" class="num">Cargo mensual</th>
-                    <th scope="col" class="num">Ingreso en riesgo</th>
-                    <th scope="col" id="real-head">En la realidad</th>
+                    <th scope="col" class="r">Cargo mensual</th>
+                    <th scope="col" class="r">Ingreso en riesgo</th>
+                    <th scope="col">En la realidad</th>
                   </tr>
                 </thead>
                 <tbody id="rows"></tbody>
@@ -156,7 +163,7 @@
             </div>
             <div class="table-foot">
               <span id="table-count"></span>
-              <button class="text-btn" type="button" id="more" hidden>Ver 50 más</button>
+              <button class="button button--tertiary button--sm" type="button" id="more" hidden>Ver 50 más</button>
             </div>
           </div>
 
