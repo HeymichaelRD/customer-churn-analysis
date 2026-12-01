@@ -38,6 +38,10 @@ tmp/
 # --- Logs (API, RPA, Selenium) ---
 *.log
 
+# --- RPA: lo que genera el robot (la versión oficial está en la rama rpa-data) ---
+src/rpa/datos/
+data/output/telco_churn_rpa.csv
+
 # --- Web (si usan Node) ---
 node_modules/
 

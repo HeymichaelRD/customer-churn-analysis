@@ -6,6 +6,7 @@ Cada persona tiene sus propios notebooks y nunca edita el de otro (regla 4 de "C
 |---|---|---|---|
 | `02_eda_bryan.ipynb` | Bryan Abreu | Limpieza y EDA | EDA completo: verificación de la data, calidad de datos, churn por variable, segmentos de alto riesgo, impacto en ingresos, hallazgos y notas de criterio |
 | `03_modeling_teudys.ipynb` | Teudys Perez | Modelos | Comparación de clasificadores, reducción de variables, ajuste del umbral, comparación de métodos de segmentación y perfiles de clientes |
+| `04_eda_samuel.ipynb` | Samuel Rodriguez, Eilhard Molina y Hansliery Sanchez | RPA | EDA del equipo de RPA: calidad de los datos, abandono por variable, perfil del cliente con más riesgo y conclusiones. Lee el CSV de `data/raw/` |
 
 > Cuando agregues un notebook, súmalo a esta tabla en el mismo Pull Request.
 

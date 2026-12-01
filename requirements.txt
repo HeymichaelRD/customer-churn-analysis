@@ -37,4 +37,5 @@ requests==2.34.2
 pytest==9.2.0
 
 # --- RPA ---
-# El equipo de RPA agrega aquí su librería (p. ej. selenium o pyautogui).
+# Descarga el dataset desde Kaggle (src/rpa/rpa_telco_churn.py).
+kagglehub==1.0.3

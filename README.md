@@ -89,13 +89,15 @@ flowchart LR
     SEG --> OUT
     ML --> OUT
     OUT --> BI["📊 Power BI<br/>dashboard"]
-    RPA["⚙️ RPA<br/>src/rpa"]
+    KAGGLE[("Kaggle")] --> RPA["⚙️ RPA<br/>src/rpa"]
+    MODEL --> RPA
+    RPA --> OUT
 ```
 
 > [!NOTE]
 > **Primero se segmenta y después se predice.** K-Means es aprendizaje **no supervisado**: agrupa a los clientes que se parecen sin mirar la columna `Churn`. Esos grupos (segmentos) sirven para entender a los clientes y decidir qué hacer con cada uno. Después, el modelo de churn, que es aprendizaje **supervisado**, aprende de la columna `Churn` a predecir quién se va.
 >
-> La tarea que va a automatizar el equipo de RPA está por definir. Cuando se decida, se conecta en este diagrama.
+> **El robot de RPA** descarga el dataset de Kaggle, lo valida, lo limpia con el criterio del equipo de Limpieza y le agrega el segmento y la probabilidad de abandono. GitHub Actions lo ejecuta cada lunes y publica el resultado en la rama `rpa-data`, de donde lo puede leer Power BI. No modifica `data/raw/` ni los archivos de los otros equipos.
 
 ---
 
@@ -109,7 +111,7 @@ Cada equipo trabaja **en su carpeta** y **en su rama**. Así nadie pisa el traba
 | 🤖 Modelos de ML | `src/modeling/` | `modeling` | Dos modelos en `models/`: primero, la segmentación de clientes con K-Means; después, el modelo que predice el churn |
 | 🔌 API y 🌐 Web | `src/api/` y `web/` | `api-web` | API en Flask que devuelve predicciones y página en HTML/CSS/JS que la consume |
 | 📊 Dashboard | `dashboard/` | `dashboard` | Archivo `.pbix` de Power BI |
-| ⚙️ RPA | `src/rpa/` | `rpa` | Bot de automatización en Python |
+| ⚙️ RPA | `src/rpa/` | `rpa` | Robot en Python que actualiza los datos para Power BI |
 
 > [!TIP]
 > El plan del equipo API y Web (qué vamos a construir, en qué fases y quién hace qué) está en [`docs/plan-api-web.md`](docs/plan-api-web.md). Lo que se construyó en cada fase, con un documento por fase, está en [`docs/api-web-fases.md`](docs/api-web-fases.md).
@@ -251,6 +253,19 @@ python -m http.server 8000 --directory web
 
 Luego abre `http://localhost:8000` en el navegador. Arriba a la derecha verás si la página está conectada con la API (punto verde) o no (punto rojo).
 
+**Robot de RPA**
+
+```bash
+python src/rpa/rpa_telco_churn.py
+```
+
+Necesita internet. Genera `data/output/telco_churn_rpa.csv` y anota cada ejecución en `src/rpa/datos/bitacora_ejecuciones.csv`. Esos archivos se quedan en tu computadora.
+
+La versión oficial la genera **GitHub Actions** ([`.github/workflows/rpa.yml`](.github/workflows/rpa.yml)) cada lunes, y la publica en la rama `rpa-data`. Para ejecutarlo a mano: pestaña **Actions → Robot RPA → Run workflow**.
+
+> [!IMPORTANT]
+> La rama `rpa-data` solo la escribe el robot. No trabajes en ella ni la unas a `main`.
+
 **Pruebas**
 
 ```bash
@@ -352,6 +367,7 @@ Lo que cada equipo **entrega** al siguiente. Con esto definido, todos pueden tra
 | Segmentación de clientes | Modelos → API, Power BI | `models/telco_customer_segments.joblib` y `models/segments_info.json` (K-Means, k=4) | Listo; la API ya lo usa |
 | Modelo de churn | Modelos → API | `models/telco_churn_logistic.joblib` (regresión logística, 12 campos) y `models/churn_model_info.json` (umbral `0.325`) | Listo; la API ya lo usa |
 | Datos para el dashboard | Limpieza y EDA, Modelos → Power BI | `data/output/telco_churn_dashboard.csv` (lo genera `src/cleaning/clean_data.py`) y `data/output/telco_churn_dashboard_with_models.csv` (los mismos datos más `churn_probability`, `predicted_churn`, `segment` y `segment_name`, de Modelos) | Listo |
+| Datos actualizados | RPA → Power BI | [`telco_churn_rpa.csv`](https://raw.githubusercontent.com/HeymichaelRD/customer-churn-analysis/rpa-data/telco_churn_rpa.csv), en la rama `rpa-data` (lo genera `src/rpa/rpa_telco_churn.py`): las mismas columnas de `telco_churn_dashboard_with_models.csv` más `FechaActualizacion`. Los clientes sin cambios conservan las predicciones de Modelos; los nuevos o con cambios se predicen con los modelos de `models/` | Listo |
 | Predicción | API → Web | `GET /health` y `POST /predict` | v3: 12 campos, con la regresión logística y el segmento (abajo) |
 
 <details>
@@ -571,7 +587,7 @@ Avísale a Michael. Si fue una contraseña, cámbiala de inmediato: aunque se bo
 | 🤖 Modelos de ML | _(por completar)_ |
 | 🔌 API y 🌐 Web | Michael ([HeymichaelRD](https://github.com/HeymichaelRD)), Christopher ([chpujols-DS07](https://github.com/chpujols-DS07)), Joan Acosta ([choanm](https://github.com/choanm)), Tancredi ([tancredi22](https://github.com/tancredi22)) |
 | 📊 Dashboard | _(por completar)_ |
-| ⚙️ RPA | _(por completar)_ |
+| ⚙️ RPA | Samuel Rodriguez ([samuelrod2107](https://github.com/samuelrod2107)), Eilhard Molina, Hansliery Sanchez |
 
 ---
 
