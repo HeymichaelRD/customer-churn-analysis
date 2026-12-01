@@ -1,0 +1,16 @@
+# =====================================================================
+#  Dependencias de la API publicada en Render (ver render.yaml).
+#  Son solo las que usa src/api/, con las MISMAS versiones que
+#  requirements.txt: una prueba lo comprueba.
+#  En tu computadora sigue usando requirements.txt.
+# =====================================================================
+
+numpy==2.5.4
+pandas==3.1.1
+scikit-learn==1.9.1
+joblib==1.6.0
+flask==3.1.3
+flask-cors==6.0.5
+
+# Servidor de producción (reemplaza a "flask run"; no funciona en Windows).
+gunicorn==27.0.1

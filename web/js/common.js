@@ -8,6 +8,7 @@
 // =====================================================================
 
 import { getHealth } from "./api.js";
+import { IS_PUBLISHED } from "./config.js";
 import { icon } from "./ui.js";
 
 // --- Guardar preferencias en el navegador ------------------------------
@@ -46,16 +47,27 @@ function setApiStatus(state, text, hint) {
 const RETRY_MS = 10000;
 let warned = false; // el aviso en la consola sale una sola vez
 
+// En la web publicada, la API puede estar dormida (ver config.js): si tarda, se avisa.
+const WAKING_NOTICE_MS = 4000;
+
 async function checkApi() {
+  const waking = IS_PUBLISHED
+    ? setTimeout(
+        () => setApiStatus("checking", "Despertando la API…", "El servidor gratis se apaga sin visitas. Tarda alrededor de un minuto."),
+        WAKING_NOTICE_MS,
+      )
+    : undefined;
   try {
     const health = await getHealth();
     setApiStatus("online", "API conectada", `La API está encendida. Modelo: ${health.model_version}.`);
     showDemoRibbon(health.model_version === "demo");
   } catch (error) {
-    setApiStatus("offline", "API desconectada", "Enciéndela con: flask --app src/api/app run");
+    setApiStatus("offline", "API desconectada", IS_PUBLISHED ? "Se vuelve a intentar sola." : "Enciéndela con: flask --app src/api/app run");
     if (!warned) console.warn(error.message);
     warned = true;
     setTimeout(checkApi, RETRY_MS);
+  } finally {
+    clearTimeout(waking);
   }
 }
 

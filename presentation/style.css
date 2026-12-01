@@ -1,0 +1,120 @@
+/* =====================================================================
+   Presentación: el modo oscuro de la página web (web/css/base.css).
+   Lienzo de 1280 × 720. Texto de 22 px; nada por debajo de 16 px.
+   ===================================================================== */
+
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 200 800; src: url("/fonts/bricolage-grotesque-latin.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 400 700; src: url("/fonts/inter-latin.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2"); }
+
+:root {
+  color-scheme: dark;
+  --bg: #0B0B12;
+  --surface: #17171F;
+  --fill: #20202C;
+  --fg: #F2F2F7;
+  --fg-2: #B6B6C8;
+  --fg-3: #9696AA;
+  --line: #2C2C3A;
+  --axis: #74748C;
+  --mute: #5A5A74; /* los que se quedaron */
+  --accent: #8B8BFF;
+  --accent-text: #A5A5FF;
+  --accent-soft: #1F1F3A;
+  --on-accent: #0B0B12; /* texto sobre accent, high o low */
+  --high: #F75E7A; /* se fue, riesgo alto */
+  --high-text: #FF8A9C;
+  --medium: #F4B740;
+  --medium-text: #F7C866;
+  --medium-soft: #2E2719;
+  --low: #38B6C8;
+  --low-text: #6FD0DE;
+  --page-grid: rgba(255, 255, 255, 0.035);
+  --glow-a: rgba(99, 96, 255, 0.32);
+  --glow-b: rgba(247, 94, 122, 0.24);
+  --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
+  --text: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+
+.slidev-page, #slide-content { background: var(--bg); }
+
+.slidev-layout.deck {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 52px 72px 88px;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--page-grid) 1px, transparent 1px), linear-gradient(90deg, var(--page-grid) 1px, transparent 1px);
+  background-size: 48px 48px;
+  color: var(--fg);
+  font: 400 22px/1.45 var(--text);
+  letter-spacing: -0.008em;
+  display: flex;
+  flex-direction: column;
+}
+.deck h1 {
+  margin: 0 0 10px;
+  max-width: 1080px;
+  font: 700 46px/1.08 var(--display);
+  letter-spacing: -0.03em;
+  color: var(--fg);
+  text-wrap: balance;
+}
+.deck h1 + p { margin: 0; color: var(--fg-2); max-width: 980px; opacity: 1; }
+.deck p { margin: 0; line-height: 1.45; opacity: 1; }
+.deck h2 { margin: 0 0 8px; font: 650 26px/1.2 var(--display); letter-spacing: -0.02em; }
+.deck strong { font-weight: 650; color: var(--fg); }
+.deck code { font-family: var(--mono); font-size: 0.86em; background: var(--fill); padding: 0.1em 0.35em; border-radius: 5px; color: inherit; }
+.deck ul { margin: 0; padding: 0; list-style: none; }
+.deck ul li { margin: 0; line-height: 1.4; }
+.deck a { color: var(--accent-text); border: 0; text-decoration: underline; text-underline-offset: 4px; }
+.deck .body { flex: 1; min-height: 0; margin-top: 28px; }
+.deck .note { font-size: 18px; color: var(--fg-3); }
+
+.cols { display: grid; gap: 48px; }
+.cols > * { min-width: 0; }
+
+.big { font: 700 88px/0.95 var(--display); letter-spacing: -0.045em; }
+.big, .mid { color: var(--fg); }
+.mid { font: 700 48px/1 var(--display); letter-spacing: -0.035em; }
+.big.is-high { color: var(--high-text); }
+.is-low { color: var(--low-text); }
+
+/* Lista de hechos: línea arriba y texto, sin cajas */
+.facts { display: grid; gap: 0; align-content: start; }
+.facts > * { padding: 17px 0; border-top: 1px solid var(--line); }
+.facts > *:last-child { border-bottom: 1px solid var(--line); }
+
+/* Código */
+.deck .slidev-code-wrapper { margin: 0 !important; }
+.deck pre.slidev-code, .deck pre.shiki {
+  margin: 0 !important;
+  padding: 20px 24px !important;
+  font: 450 17.5px/1.55 var(--mono) !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--line);
+  border-radius: 12px !important;
+  --slidev-code-font-size: 17.5px;
+  --slidev-code-line-height: 1.5;
+}
+.deck pre code { background: none; padding: 0; font-size: inherit; }
+.deck pre .slidev-code-dishonored { opacity: 0.45; }
+.file { margin-bottom: 8px; font-size: 17px; color: var(--fg-3); }
+
+/* Controles en vivo */
+.deck .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.deck .tabs button {
+  padding: 8px 16px; border: 0; border-radius: 999px; cursor: pointer;
+  font: 550 18px/1.2 var(--text); color: var(--fg-2); background: var(--fill);
+}
+.deck .tabs button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.deck button:focus-visible, .deck input:focus-visible, .deck a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .deck *, .deck *::before { transition: none !important; animation: none !important; } }
+#slidev-goto-dialog.-top-20 { display: none !important; }
+
+/* Modo presentador: el guion, claro sobre oscuro */
+.slidev-note.prose, .slidev-note.prose * { color: var(--fg); }

@@ -1,0 +1,43 @@
+# =====================================================================
+#  API publicada en Render (https://render.com), plan gratis.
+#  Render lee este archivo y publica cada cambio de main que la afecte.
+#
+#  Se apaga tras 15 minutos sin visitas; la siguiente visita la despierta
+#  (alrededor de un minuto).
+# =====================================================================
+
+services:
+  - type: web
+    name: customer-churn-talendig
+    runtime: python
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: pip install -r requirements-api.txt
+    # Un solo proceso (el plan gratis da 512 MB) que atiende varias peticiones a la vez.
+    # Los modelos se cargan al arrancar; si falta uno, no arranca y Render avisa.
+    startCommand: gunicorn --chdir src/api app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - src/api/**
+        - models/**
+        - data/raw/**
+        - data/processed/**
+        - requirements-api.txt
+        - render.yaml
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14"
+      - key: MODEL_PATH
+        value: models/telco_churn_logistic.joblib
+      - key: MODEL_INFO_PATH
+        value: models/churn_model_info.json
+      - key: SEGMENTS_MODEL_PATH
+        value: models/telco_customer_segments.joblib
+      - key: SEGMENTS_INFO_PATH
+        value: models/segments_info.json
+      # Si falta un modelo, la API no arranca (en vez de usar el de prueba).
+      - key: REQUIRE_MODEL
+        value: "1"

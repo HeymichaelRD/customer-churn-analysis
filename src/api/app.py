@@ -21,9 +21,13 @@ import recommendations
 from schema import ValidationError, validate_customer
 
 # Direcciones desde donde la página web puede llamar a la API.
-# Van las dos porque el navegador las trata como sitios distintos:
+# Van las dos locales porque el navegador las trata como sitios distintos:
 # si falta una, bloquea las llamadas con un error de CORS.
-WEB_ORIGINS = ["http://localhost:8000", "http://127.0.0.1:8000"]
+WEB_ORIGINS = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "https://heymichaelrd.github.io",  # la web publicada en GitHub Pages
+]
 
 # Mensajes en español para los errores HTTP más comunes.
 HTTP_ERROR_MESSAGES = {

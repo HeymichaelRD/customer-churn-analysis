@@ -13,7 +13,7 @@
 //    }
 // =====================================================================
 
-import { API_BASE_URL, REQUEST_TIMEOUT_MS } from "./config.js";
+import { API_BASE_URL, IS_PUBLISHED, REQUEST_TIMEOUT_MS, WAKE_RETRY_MS, WAKE_TIMEOUT_MS } from "./config.js";
 
 /** Error de la API, con un mensaje en español listo para mostrar al usuario. */
 export class ApiError extends Error {
@@ -25,13 +25,37 @@ export class ApiError extends Error {
   }
 }
 
+const OFFLINE_MESSAGE = IS_PUBLISHED
+  ? "No se pudo conectar con la API. Espera un minuto e inténtalo de nuevo."
+  : "No se pudo conectar con la API. ¿Está encendida? (flask --app src/api/app run)";
+
+// Lo que responde Render mientras la API despierta.
+const WAKING_STATUSES = [502, 503, 504];
+
+/**
+ * fetch, pero en la web publicada insiste mientras la API despierta (ver
+ * config.js). Se detiene cuando se acaba el tiempo o se cancela la petición.
+ */
+async function fetchAwake(url, options) {
+  for (;;) {
+    try {
+      const response = await fetch(url, options);
+      if (!IS_PUBLISHED || !WAKING_STATUSES.includes(response.status)) return response;
+    } catch (error) {
+      if (!IS_PUBLISHED || options.signal.aborted) throw error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, WAKE_RETRY_MS));
+    options.signal.throwIfAborted();
+  }
+}
+
 /**
  * Hace la petición, espera la respuesta y la convierte de JSON a objeto.
  * `signal` (opcional) permite cancelarla, por ejemplo cuando el formulario
  * cambió y ya hay una petición más nueva: ver predict() más abajo.
  */
 async function request(path, { method = "GET", body, timeoutMs = REQUEST_TIMEOUT_MS, signal } = {}) {
-  const timeout = AbortSignal.timeout(timeoutMs);
+  const timeout = AbortSignal.timeout(IS_PUBLISHED ? Math.max(timeoutMs, WAKE_TIMEOUT_MS) : timeoutMs);
   const options = { method, signal: signal ? AbortSignal.any([signal, timeout]) : timeout };
 
   if (body instanceof FormData) {
@@ -43,14 +67,14 @@ async function request(path, { method = "GET", body, timeoutMs = REQUEST_TIMEOUT
 
   let response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, options);
+    response = await fetchAwake(`${API_BASE_URL}${path}`, options);
   } catch (error) {
     // Si la canceló la página, no es un problema de la API: el error se pasa tal cual.
     if (signal?.aborted) throw error;
     const message =
       error.name === "TimeoutError"
         ? "La API tardó demasiado en responder. Inténtalo de nuevo."
-        : "No se pudo conectar con la API. ¿Está encendida? (flask --app src/api/app run)";
+        : OFFLINE_MESSAGE;
     throw new ApiError(message);
   }
 

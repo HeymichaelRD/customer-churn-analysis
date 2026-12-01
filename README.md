@@ -126,6 +126,8 @@ Cada equipo trabaja **en su carpeta** y **en su rama**. Así nadie pisa el traba
 customer-churn-analysis/
 ├── README.md           ← este archivo
 ├── requirements.txt    ← librerías de Python con versiones fijas
+├── requirements-api.txt ← solo las librerías de la API publicada (Render)
+├── render.yaml         ← cómo publica Render la API
 ├── .env.example        ← plantilla de variables de entorno
 ├── data/
 │   ├── raw/            ← dataset original (no se modifica nunca)
@@ -140,6 +142,7 @@ customer-churn-analysis/
 ├── models/             ← modelos ya entrenados: segmentación y churn (.pkl / .joblib)
 ├── dashboard/          ← archivo .pbix de Power BI
 ├── web/                ← página web (HTML, CSS, JS)
+├── presentation/       ← presentación del proyecto (Slidev)
 ├── assets/             ← imágenes y documentos del proyecto
 ├── docs/               ← planes de trabajo y guías (como la de Git)
 └── tests/              ← pruebas automáticas
@@ -252,6 +255,16 @@ python -m http.server 8000 --directory web
 ```
 
 Luego abre `http://localhost:8000` en el navegador. Arriba a la derecha verás si la página está conectada con la API (punto verde) o no (punto rojo).
+
+**Versión publicada**
+
+| Qué | Enlace | Quién la publica |
+|---|---|---|
+| Página web | https://heymichaelrd.github.io/customer-churn-analysis/ | GitHub Actions ([`pages.yml`](.github/workflows/pages.yml)) |
+| Presentación | https://heymichaelrd.github.io/customer-churn-analysis/presentation/ | GitHub Actions ([`pages.yml`](.github/workflows/pages.yml)) |
+| API | https://customer-churn-talendig.onrender.com/health | Render ([`render.yaml`](render.yaml)) |
+
+Se actualizan solas cuando un cambio llega a `main`. La API se apaga tras 15 minutos sin visitas: la primera visita tarda alrededor de un minuto en despertarla.
 
 **Robot de RPA**
 
