@@ -86,6 +86,9 @@ def test_api_matches_the_model_team_output_for_the_whole_dataset(real_model):
     assert [r["segment"]["name"] for r in results] == expected.loc[clean["customerID"], "segment_name"].tolist()
     assert [r["probability"] for r in results] == team_probabilities.tolist()
     assert all(r["churn"] == (r["probability"] >= 0.325) for r in results)
+    # "Medio" empieza en el umbral: con riesgo medio o alto, el modelo predice que el cliente se va.
+    assert model_service.MEDIUM_FROM == real_model["threshold"]
+    assert all(r["churn"] == (r["risk_level"] != "low") for r in results)
 
 
 def test_predict_many_equals_one_by_one(real_model):

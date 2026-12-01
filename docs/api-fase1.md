@@ -116,13 +116,13 @@ Los datos pasan por cinco revisiones, en este orden. **En el primer problema se 
 
 | Probabilidad | `risk_level` |
 |---|---|
-| menos de 0.30 | `"low"` |
-| de 0.30 a menos de 0.60 | `"medium"` |
+| menos de 0.325 | `"low"` |
+| de 0.325 a menos de 0.60 | `"medium"` |
 | 0.60 o más | `"high"` |
 
 - **`churn` es `true` desde 0.325** con el modelo real (el umbral de `models/churn_model_info.json`) y desde 0.50 con el de prueba. Un cliente con 0.55 tiene `churn: true` y riesgo `"medium"`: no es una contradicción, son dos preguntas distintas (*¿se va?* y *¿qué tan urgente es?*).
 - **La probabilidad se redondea antes de calcular el nivel.** Si no, un 0.597 se mostraría como "0.60" pero con riesgo "medium".
-- **Los cortes son provisionales.** Están como constantes al inicio del archivo para cambiarlos en un solo lugar cuando Modelos los defina.
+- **"Medio" empieza en el umbral de Modelos (0.325).** Con el modelo real, riesgo medio o alto significa `churn: true`. Los cortes son constantes al inicio del archivo, y una prueba avisa si dejan de coincidir con el umbral.
 
 ---
 

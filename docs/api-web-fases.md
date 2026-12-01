@@ -138,7 +138,7 @@ Abre `http://localhost:8000`. Arriba a la derecha, el punto verde indica que la 
 
 ## ⏳ Fase 4: lo que falta
 
-- [ ] Acordar con el equipo de Modelos los niveles de riesgo definitivos (hoy: bajo < 30%, medio 30–59%, alto ≥ 60%).
+- [x] Niveles de riesgo: bajo < 32.5%, medio 32.5–59%, alto ≥ 60%. "Medio" empieza en el umbral de Modelos.
 - [ ] Revisar la vista en celular, la accesibilidad y los textos de las 5 páginas.
 - [ ] Ensayar el guion de la demo (3 minutos): Inicio → un cliente de alto riesgo, su segmento y su recomendación → el simulador → Hallazgos y los segmentos → Por lotes con el dataset completo → Sobre el proyecto.
 - [ ] Opcional: publicar en internet. Exige cambiar `API_BASE_URL` en `web/js/config.js`, los orígenes de CORS en `app.py` y usar un servidor de producción en vez del de Flask.

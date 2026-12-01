@@ -104,7 +104,7 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
 /**
  * Dibuja el anillo de probabilidad dentro de "box", un <div class="ring-box">.
- * Tiene marcas en 30% y 60%, donde cambia el nivel de riesgo.
+ * Tiene marcas en 32.5% y 60%, donde cambia el nivel de riesgo.
  *   const ring = mountRing(box, "probabilidad de abandono");
  *   ring.set(0.79, "high");   // 79%, riesgo alto
  * Para cambiar el tamaño: <div class="ring-box" style="--ring: 150px">
@@ -121,7 +121,7 @@ export function mountRing(box, caption = "") {
     `<circle class="ring-track" cx="110" cy="110" r="${RING_RADIUS}" stroke-width="18"/>` +
     `<circle class="ring-bar" cx="110" cy="110" r="${RING_RADIUS}" stroke-width="18" ` +
     `stroke-dasharray="${length}" stroke-dashoffset="${length}"/>` +
-    `${tick(0.3)}${tick(0.6)}</svg>`;
+    `${tick(0.325)}${tick(0.6)}</svg>`;
 
   const value = h("span", { class: "rv", text: "0" });
   box.append(

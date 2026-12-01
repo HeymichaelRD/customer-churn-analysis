@@ -103,7 +103,7 @@ Los detalles de `/health` y `/predict` (campos, respuestas y errores) están en 
 Las pruebas van en `tests/` y se ejecutan con `pytest`.
 
 > [!NOTE]
-> **Niveles de riesgo provisionales:** bajo si la probabilidad es menor que 30%, medio de 30% a 59% y alto desde 60%. El modelo real marca `churn: true` desde **32.5%** (umbral de Modelos), así que un cliente con 31% sale "medio" pero sin churn. Los ajustamos con el equipo de Modelos.
+> **Niveles de riesgo:** bajo si la probabilidad es menor que 32.5%, medio de 32.5% a 59% y alto desde 60%. "Medio" empieza en el umbral de Modelos, así que los clientes de riesgo medio o alto son los mismos que el modelo marca con `churn: true`.
 
 ---
 
@@ -209,6 +209,5 @@ Los dos modelos están entrenados con **scikit-learn 1.9.1** (la versión del `r
 
 ## ❓ Pendiente de decidir
 
-- Los niveles de riesgo definitivos, junto con el equipo de Modelos (hoy "medio" empieza en 30% y el umbral de churn es 32.5%).
 - `POST /predict/batch` recibe CSV con las columnas originales: la API tendrá que calcular ahí los dos conteos de servicios (`model_service.add_service_counts`).
 - Si al final publicamos la web en internet (es opcional).
