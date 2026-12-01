@@ -1,6 +1,6 @@
 # Notebooks
 
-Cada persona tiene sus propios notebooks y nunca edita el de otro (regla 4 de "Cómo colaborar" en el README). Nombre: `NN_tema_nombre.ipynb`.
+Cada persona tiene sus propios notebooks y nunca edita el de otro (regla 4 de [Cómo colaborar](../docs/colaborar.md)). Nombre: `NN_tema_nombre.ipynb`.
 
 | Notebook | Autor | Equipo | Qué contiene |
 |---|---|---|---|

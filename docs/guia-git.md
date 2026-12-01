@@ -3,7 +3,7 @@
 Qué es Git, para qué lo usamos y los comandos que necesitas para colaborar en **Customer Churn Analysis** sin pisar el trabajo de nadie.
 
 > [!NOTE]
-> En el README, en [Cómo colaborar](../README.md#-cómo-colaborar), está el paso a paso con **GitHub Desktop**, con botones. Esta guía explica **qué pasa por dentro** y cómo hacer lo mismo con **comandos en la terminal**. Puedes usar las dos formas, incluso mezclarlas: trabajan sobre la misma carpeta.
+> En [Cómo colaborar](colaborar.md) está el paso a paso con **GitHub Desktop**, con botones. Esta guía explica **qué pasa por dentro** y cómo hacer lo mismo con **comandos en la terminal**. Puedes usar las dos formas, incluso mezclarlas: trabajan sobre la misma carpeta.
 
 ---
 
@@ -137,7 +137,7 @@ gitGraph
 
 ## 🔧 Configuración inicial (una sola vez)
 
-Necesitas tener Git instalado (está en la [Instalación del README](../README.md#-instalación)). Abre una terminal en VS Code con **Terminal → New Terminal**. En Windows sirven PowerShell o Git Bash.
+Necesitas tener Git instalado (está en la [Instalación](instalacion.md)). Abre una terminal en VS Code con **Terminal → New Terminal**. En Windows sirven PowerShell o Git Bash.
 
 **1. Comprueba que Git está instalado**
 
@@ -264,7 +264,7 @@ git commit -m "cleaning: elimina clientes duplicados"
 > [!WARNING]
 > Cuidado con `git add .`, que prepara **todo** lo que cambió. Es la forma más fácil de subir por error el notebook de otra persona, archivos de prueba o datos que no te tocan. Revisa antes con `git status` y agrega solo tus archivos o la carpeta de tu equipo.
 
-**Mensajes de commit:** en español, en presente y empezando con el área, como dice el README.
+**Mensajes de commit:** en español, en presente y empezando con el área, como dice [Cómo colaborar](colaborar.md).
 
 | ❌ Evita | ✅ Mejor |
 |---|---|
@@ -597,7 +597,7 @@ git push                    # subir a GitHub
 
 ### 🏁 Tu primera práctica
 
-Agrega tu nombre a la tabla de [Integrantes del README](../README.md#-integrantes) siguiendo esta guía: cambia a la rama de tu equipo, edita, haz commit, push y abre tu primer Pull Request.
+Agrega tu nombre a la tabla de [Equipo del README](../README.md#-equipo) siguiendo esta guía: cambia a la rama de tu equipo, edita, haz commit, push y abre tu primer Pull Request.
 
 ### 📚 Para aprender más
 

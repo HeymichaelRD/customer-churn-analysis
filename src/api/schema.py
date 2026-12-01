@@ -1,6 +1,6 @@
 """Validación de los datos de un cliente que llegan a POST /predict.
 
-Aplica el contrato API → Web del README ("Contratos entre equipos"):
+Aplica el contrato API → Web (docs/contratos.md):
 los 12 campos que usa el modelo de churn (models/churn_model_info.json,
 "input_columns"), con sus nombres y valores originales en inglés, más las
 reglas de coherencia entre campos.

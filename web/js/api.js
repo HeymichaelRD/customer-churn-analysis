@@ -1,7 +1,7 @@
 // =====================================================================
 //  Todas las llamadas a la API pasan por este archivo.
 //  Así, si cambia una ruta o el formato de los errores, se corrige en un
-//  solo lugar. El contrato está en el README ("Contratos entre equipos").
+//  solo lugar. El contrato está en docs/contratos.md.
 //
 //  Uso en tu página:
 //    import { predict, ApiError } from "./api.js";

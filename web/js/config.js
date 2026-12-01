@@ -6,7 +6,7 @@
 export const IS_PUBLISHED = location.hostname.endsWith(".github.io");
 
 // Dirección de la API: la de Render (ver render.yaml) o la de tu computadora
-// (ver "Cómo ejecutar" en el README).
+// (ver docs/instalacion.md).
 export const API_BASE_URL = IS_PUBLISHED ? "https://customer-churn-talendig.onrender.com" : "http://localhost:5000";
 
 // Milisegundos que esperamos a la API antes de mostrar un error.

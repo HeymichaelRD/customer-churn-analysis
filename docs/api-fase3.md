@@ -215,7 +215,7 @@ Predice todos los clientes de un CSV (campo `file`), o los 7,043 del dataset con
 pytest
 ```
 
-Deben pasar **98 pruebas**. Las de esta fase cubren la carga de los modelos reales y cada una de sus protecciones, la coincidencia con el equipo de Modelos en los 7,043 clientes, `/segments`, `/model-info` (con el modelo real y con el de prueba, y que los efectos tengan sentido) y los lotes: los dos formatos, filas con error, archivos vacíos, sin columnas, que no son CSV, de más de 5 MB o guardados por Excel en latin-1.
+Deben pasar **132 pruebas**. Las de esta fase cubren la carga de los modelos reales y cada una de sus protecciones, la coincidencia con el equipo de Modelos en los 7,043 clientes, `/segments`, `/model-info` (con el modelo real y con el de prueba, y que los efectos tengan sentido) y los lotes: los dos formatos, filas con error, archivos vacíos, sin columnas, que no son CSV, de más de 5 MB o guardados por Excel en latin-1.
 
 **A mano**, con la API encendida:
 

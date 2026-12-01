@@ -33,4 +33,4 @@ Los dos archivos limpios los genera un solo script. Desde la raíz del repo, con
 python src/cleaning/clean_data.py
 ```
 
-Solo el equipo de Limpieza y EDA sube versiones nuevas de `processed/` y `output/` (regla 7 de "Cómo colaborar" en el README).
+Solo el equipo de Limpieza y EDA sube versiones nuevas de `processed/` y `output/` (regla 7 de [Cómo colaborar](../docs/colaborar.md)).

@@ -9,7 +9,7 @@ Qué hace este script:
     Paso 1. Carga el dataset original de data/raw/ (no lo modifica).
     Paso 2. Verifica que es la data oficial del proyecto: archivo, filas,
             columnas, valores permitidos y reglas de coherencia del
-            contrato de la API (README, "Contratos entre equipos").
+            contrato de la API (docs/contratos.md).
     Paso 3. Limpia TotalCharges: lo convierte a número y llena con 0 los
             11 valores vacíos (clientes con tenure 0, recién llegados).
     Paso 4. Verifica el resultado: mismas filas y columnas, sin nulos.

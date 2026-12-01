@@ -49,7 +49,7 @@ flowchart LR
 | `GET /model-info` | 3 | Algoritmo, umbral, métricas y qué pesa más en el riesgo |
 | `POST /predict/batch` | 3 | El riesgo de todos los clientes de un CSV, o del dataset completo |
 
-El contrato exacto (campos, valores y errores) está en el README, en [Contratos entre equipos](../README.md#-contratos-entre-equipos). Todos los errores responden JSON con la misma forma: `{"error": "mensaje en español", "field": "campo o null"}`.
+El contrato exacto (campos, valores y errores) está en [Contratos entre equipos](contratos.md). Todos los errores responden JSON con la misma forma: `{"error": "mensaje en español", "field": "campo o null"}`.
 
 ---
 
@@ -83,7 +83,7 @@ Lo que se hizo antes de la primera ruta de verdad, para que el resto del equipo 
   | `js/theme.js` | Aplica el tema guardado antes de dibujar la página, para que no parpadee |
   | `css/base.css` | Colores, letras, sombras y componentes como variables, en modo claro y oscuro |
 
-- **El contrato v1** entre la API y la web, en el README.
+- **El contrato v1** entre la API y la web (hoy en [contratos.md](contratos.md)).
 
 ---
 
@@ -101,14 +101,15 @@ La página sigue mostrando los seis servicios uno por uno (es más claro para el
 
 ## ✅ Calidad
 
-- **98 pruebas automáticas** (`pytest`):
+- **132 pruebas automáticas** (`pytest`):
 
   | Archivo | Qué prueba |
   |---|---|
   | `tests/test_predict.py` | `POST /predict`: respuestas correctas, datos inválidos, coherencia, `NaN`, cuerpos que no son JSON y el método GET |
-  | `tests/test_api.py` | `/health`, rutas que no existen (error en JSON) y que la API acepte llamadas de la página (CORS) |
+  | `tests/test_api.py` | `/health`, rutas que no existen (error en JSON) que la API acepte llamadas de la página y de ninguna otra (CORS), y que la API publicada use las mismas versiones |
   | `tests/test_models.py` | La carga de los modelos reales y cada una de sus protecciones; la coincidencia con el equipo de Modelos en los 7,043 clientes |
   | `tests/test_phase2.py` | Las rutas de las fases 2 y 3: `/insights`, `/samples`, `/recommendations`, `/segments`, `/model-info` y `/predict/batch` |
+  | `tests/test_rpa.py` | El robot de RPA: la descarga, la validación y que un archivo malo no toque los datos anteriores |
 
 - **En el navegador**, antes de cada Pull Request: la página funciona con la API encendida, avisa claramente si está apagada (y se reconecta sola), se ve bien en el celular y la consola no muestra errores.
 
@@ -141,4 +142,4 @@ Abre `http://localhost:8000`. Arriba a la derecha, el punto verde indica que la 
 - [x] Niveles de riesgo: bajo < 32.5%, medio 32.5–59%, alto ≥ 60%. "Medio" empieza en el umbral de Modelos.
 - [ ] Revisar la vista en celular, la accesibilidad y los textos de las 5 páginas.
 - [ ] Ensayar el guion de la demo (3 minutos): Inicio → un cliente de alto riesgo, su segmento y su recomendación → el simulador → Hallazgos y los segmentos → Por lotes con el dataset completo → Sobre el proyecto.
-- [ ] Opcional: publicar en internet. Exige cambiar `API_BASE_URL` en `web/js/config.js`, los orígenes de CORS en `app.py` y usar un servidor de producción en vez del de Flask.
+- [x] Publicar en internet: la [web](https://heymichaelrd.github.io/customer-churn-analysis/) en GitHub Pages (`pages.yml`) y la [API](https://customer-churn-talendig.onrender.com/health) en Render (`render.yaml`), con `gunicorn`.

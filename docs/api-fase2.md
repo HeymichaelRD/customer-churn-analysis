@@ -170,7 +170,7 @@ Lo que se agregó al formulario en vivo de la Fase 1:
 pytest
 ```
 
-Deben pasar **98 pruebas** en total. Las de esta fase están en `tests/test_phase2.py`: que las cifras de `/insights` coincidan con el dataset, que los ejemplos sean del nivel que dicen, que las recomendaciones bajen de verdad el riesgo y vengan ordenadas, y que no se ofrezca lo que el cliente ya tiene.
+Deben pasar **132 pruebas** en total. Las de esta fase están en `tests/test_phase2.py`: que las cifras de `/insights` coincidan con el dataset, que los ejemplos sean del nivel que dicen, que las recomendaciones bajen de verdad el riesgo y vengan ordenadas, y que no se ofrezca lo que el cliente ya tiene.
 
 **A mano**, con la API encendida:
 

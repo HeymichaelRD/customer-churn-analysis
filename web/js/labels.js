@@ -1,7 +1,7 @@
 // =====================================================================
 //  Textos en español para los campos del dataset, y formato de números.
 //  La API recibe y devuelve los valores ORIGINALES en inglés (ver el
-//  contrato API → Web en el README); la página le muestra al usuario
+//  contrato API → Web en docs/contratos.md); la página le muestra al usuario
 //  estos textos. Si falta un texto, pídeselo a Michael.
 //
 //  Uso en tu página:
@@ -23,7 +23,7 @@ const INTERNET_ADDON = [...YES_NO, { value: "No internet service", label: "Sin s
  * Los campos del formulario, con los valores del dataset.
  * La API no recibe los seis servicios de internet uno por uno: recibe cuántos tiene
  * el cliente (SecuritySupportCount y StreamingServicesCount). Esos conteos los
- * calcula predict.js antes de enviar; ver el contrato v3 en el README.
+ * calcula predict.js antes de enviar; ver el contrato v3 en docs/contratos.md.
  * - type "choice": se elige una opción; `value` es el valor del dataset.
  * - type "integer" / "number": se escribe un número; `min` es el mínimo permitido.
  * - `hint` (opcional): texto corto que va debajo del nombre del campo.
