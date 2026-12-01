@@ -45,8 +45,10 @@ DEFAULT_SEGMENTS_INFO = "models/segments_info.json"
 
 # Umbral del modelo de prueba. El del modelo real sale de churn_model_info.json.
 DEMO_THRESHOLD = 0.50
-# Niveles de riesgo provisionales (ver docs/plan-api-web.md). Se ajustan con el equipo de Modelos.
-MEDIUM_FROM = 0.30
+# Niveles de riesgo (ver docs/plan-api-web.md). "Medio" empieza en el umbral del modelo real: así, los
+# de riesgo medio o alto son los mismos que el modelo marca como churn. Si Modelos cambia el umbral en
+# churn_model_info.json, hay que cambiarlo también aquí, en la web y en Power BI (una prueba lo avisa).
+MEDIUM_FROM = 0.325
 HIGH_FROM = 0.60
 
 NUMERIC = ["tenure", "MonthlyCharges", "SecuritySupportCount", "StreamingServicesCount"]

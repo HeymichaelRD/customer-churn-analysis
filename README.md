@@ -487,7 +487,7 @@ Ejemplo (el primer cliente del dataset: de sus servicios de internet solo tiene 
 |---|---|
 | `churn` | `true` si el modelo predice que el cliente **abandona**: `probability` es `0.325` o más (el umbral de `models/churn_model_info.json`; `0.50` con el modelo de prueba) |
 | `probability` | Probabilidad de abandono, de `0` a `1`, con 2 decimales |
-| `risk_level` | `"low"` (menos de 0.30), `"medium"` (de 0.30 a menos de 0.60) o `"high"` (0.60 o más). Umbrales provisionales |
+| `risk_level` | `"low"` (menos de 0.325), `"medium"` (de 0.325 a menos de 0.60) o `"high"` (0.60 o más). `"medium"` empieza en el umbral del modelo: con el modelo real, `churn` es `true` si el riesgo es medio o alto |
 | `segment` | Segmento K-Means del cliente: `id` (de `0` a `3`), `name` y `description`, tomados de `models/segments_info.json`. El K-Means usa `tenure`, `MonthlyCharges`, `Contract` e `InternetService` (`"columns"` en ese archivo). Es `null` si la API no tiene el modelo de segmentación. **No usen el `id` para elegir textos o colores:** puede cambiar si se vuelve a entrenar el modelo; usen `name` |
 | `model_version` | `"demo"` o el nombre del archivo del modelo real |
 
@@ -510,7 +510,7 @@ El detalle de cómo valida la API (orden de las revisiones y casos especiales) e
 2. **Modelos:** `churn` es `true` desde `0.325` (`models/churn_model_info.json`).
 3. **Modelos:** `POST /predict` devuelve el segmento del cliente (`segment`, K-Means con k=4 sobre `tenure`, `MonthlyCharges`, `Contract` e `InternetService`).
 
-**Por confirmar con Modelos:** los niveles de `risk_level` (0.30 y 0.60). Con el umbral en 0.325, un cliente con 0.50 sale con `churn: true` y riesgo `"medium"`.
+**Niveles de riesgo:** `"medium"` empieza en el umbral de Modelos (0.325) y `"high"`, en 0.60. Si Modelos cambia el umbral, hay que cambiar también `MEDIUM_FROM` (`model_service.py`), los textos de la web y la columna `risk_level` de Power BI.
 
 #### Las demás rutas (fases 2 y 3)
 

@@ -47,8 +47,8 @@ def test_service_counts_accept_their_whole_range(client):
 def test_risk_level_matches_the_rounded_probability():
     import model_service
 
-    assert model_service.risk_level(0.29) == "low"
-    assert model_service.risk_level(0.30) == "medium"
+    assert model_service.risk_level(0.32) == "low"
+    assert model_service.risk_level(0.33) == "medium"
     assert model_service.risk_level(0.59) == "medium"
     assert model_service.risk_level(0.60) == "high"
 

@@ -291,8 +291,8 @@ const MATRIX_MODES = {
     color: (c) => `--risk-${c.risk_level}`,
     legend: [
       ["--risk-high", "Alto ≥ 60%"],
-      ["--risk-medium", "Medio 30–59%"],
-      ["--risk-low", "Bajo < 30%"],
+      ["--risk-medium", "Medio 32.5–59%"],
+      ["--risk-low", "Bajo < 32.5%"],
     ],
   },
   real: {

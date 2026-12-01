@@ -105,7 +105,7 @@ Todo lo que muestra Sobre el proyecto:
     "test_customers": 1409, "confusion_matrix": [[778, 257], [99, 275]],
     "effects": [ { "field": "InternetService", "label": "Fibra óptica en vez de DSL", "delta": 0.18 } ] },
   "segmentation": { "available": true, "algorithm": "KMeans", "k": 4, "columns": ["…"] },
-  "risk_levels": { "medium_from": 0.3, "high_from": 0.6 } }
+  "risk_levels": { "medium_from": 0.325, "high_from": 0.6 } }
 ```
 
 ### Qué pesa más en el riesgo (`effects`)
