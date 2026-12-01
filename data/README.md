@@ -7,6 +7,7 @@ Qué archivo usar según lo que necesites. Todos tienen los mismos 7,043 cliente
 | `raw/` | `WA_Fn-UseC_-Telco-Customer-Churn.csv` | Dataset original de Kaggle. **No se modifica nunca** | Solo el script de limpieza |
 | `processed/` | `telco_churn_clean.csv` | Datos limpios: las mismas 21 columnas del original, con `TotalCharges` numérico | Modelos y API |
 | `output/` | `telco_churn_dashboard.csv` | Datos limpios + 2 columnas extra para el dashboard | Power BI |
+| Rama `rpa-data` | [`telco_churn_rpa.csv`](https://raw.githubusercontent.com/HeymichaelRD/customer-churn-analysis/rpa-data/telco_churn_rpa.csv) | Lo genera el robot de RPA cada lunes: datos recién descargados y limpios + las columnas de Modelos + `FechaActualizacion`. Si ejecutas el robot en tu computadora, queda en `output/` y no se sube | Power BI |
 
 > Si vas a trabajar con los datos, **usa `processed/` u `output/`, no `raw/`**. La limpieza ya está hecha.
 

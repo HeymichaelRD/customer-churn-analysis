@@ -1,0 +1,102 @@
+# =====================================================================
+#  Robot de RPA: se ejecuta solo en GitHub Actions
+#
+#  Corre src/rpa/rpa_telco_churn.py y publica el resultado en la rama
+#  rpa-data, que solo guarda estos dos archivos y no se une a main:
+#    telco_churn_rpa.csv           los datos que lee Power BI
+#    bitacora_ejecuciones.csv      una línea por ejecución
+#
+#  Para ejecutarlo a mano: pestaña Actions -> Robot RPA -> Run workflow.
+# =====================================================================
+
+name: Robot RPA
+
+on:
+  # Todos los lunes a las 12:00 UTC (8:00 a. m. en República Dominicana).
+  schedule:
+    - cron: "0 12 * * 1"
+  # El botón "Run workflow".
+  workflow_dispatch:
+
+# Permiso para subir a rpa-data. La rama main sigue protegida por su regla.
+permissions:
+  contents: write
+
+# Si se pulsa el botón dos veces, la segunda ejecución espera a la primera.
+concurrency:
+  group: rpa
+
+env:
+  # Carpeta, al lado del repo, con el contenido de la rama rpa-data.
+  PUBLISHED: ../rpa-data
+  DATA_BRANCH: rpa-data
+
+jobs:
+  robot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Descargar el repo
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Instalar Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Instalar las librerías
+        run: pip install -r requirements.txt
+
+      # Se copia la última versión para que el robot compare con ella y siga la misma bitácora.
+      # La primera vez la rama todavía no existe: se crea vacía.
+      - name: Traer la última versión publicada
+        run: |
+          # ls-remote responde 0 si la rama existe y 2 si no. Cualquier otro código es un error.
+          code=0
+          git ls-remote --exit-code --heads origin "$DATA_BRANCH" > /dev/null || code=$?
+          if [ "$code" -eq 0 ]; then
+            git fetch --depth=1 origin "$DATA_BRANCH"
+            git worktree add -B "$DATA_BRANCH" "$PUBLISHED" FETCH_HEAD
+            mkdir -p src/rpa/datos data/output
+            if [ -f "$PUBLISHED/telco_churn_rpa.csv" ]; then
+              cp "$PUBLISHED/telco_churn_rpa.csv" data/output/
+            fi
+            if [ -f "$PUBLISHED/bitacora_ejecuciones.csv" ]; then
+              cp "$PUBLISHED/bitacora_ejecuciones.csv" src/rpa/datos/
+            fi
+          elif [ "$code" -eq 2 ]; then
+            git worktree add --detach "$PUBLISHED"
+            git -C "$PUBLISHED" switch --orphan "$DATA_BRANCH"
+          else
+            exit "$code"
+          fi
+
+      - name: Ejecutar el robot
+        id: robot
+        env:
+          TZ: America/Santo_Domingo
+        run: python src/rpa/rpa_telco_churn.py
+
+      # También si el robot falla: así el error queda en la bitácora. En ese caso
+      # el CSV es el mismo de antes, porque el robot no lo toca.
+      - name: Publicar en rpa-data
+        if: ${{ !cancelled() && (steps.robot.outcome == 'success' || steps.robot.outcome == 'failure') }}
+        run: |
+          if [ -f data/output/telco_churn_rpa.csv ]; then
+            cp data/output/telco_churn_rpa.csv "$PUBLISHED/"
+          fi
+          if [ -f src/rpa/datos/bitacora_ejecuciones.csv ]; then
+            cp src/rpa/datos/bitacora_ejecuciones.csv "$PUBLISHED/"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$PUBLISHED" add --all
+          if git -C "$PUBLISHED" diff --cached --quiet; then
+            echo "No hay nada nuevo que publicar."
+          else
+            git -C "$PUBLISHED" commit -m "rpa: ejecución del $(TZ=America/Santo_Domingo date '+%Y-%m-%d %H:%M')"
+            git push origin "$DATA_BRANCH"
+          fi
