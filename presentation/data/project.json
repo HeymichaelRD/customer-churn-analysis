@@ -1,0 +1,823 @@
+{
+ "kpis": {
+  "customers": 7043,
+  "churned": 1869,
+  "rate": 26.5,
+  "revenue": 456117,
+  "revenue_lost": 139131,
+  "revenue_lost_pct": 30.5
+ },
+ "dimensions": [
+  {
+   "name": "Contrato",
+   "groups": [
+    {
+     "label": "Mes a mes",
+     "customers": 3875,
+     "churned": 1655,
+     "rate": 42.7
+    },
+    {
+     "label": "Un año",
+     "customers": 1473,
+     "churned": 166,
+     "rate": 11.3
+    },
+    {
+     "label": "Dos años",
+     "customers": 1695,
+     "churned": 48,
+     "rate": 2.8
+    }
+   ]
+  },
+  {
+   "name": "Antigüedad",
+   "groups": [
+    {
+     "label": "Hasta 12 meses",
+     "customers": 2186,
+     "churned": 1037,
+     "rate": 47.4
+    },
+    {
+     "label": "13 a 24 meses",
+     "customers": 1024,
+     "churned": 294,
+     "rate": 28.7
+    },
+    {
+     "label": "25 a 48 meses",
+     "customers": 1594,
+     "churned": 325,
+     "rate": 20.4
+    },
+    {
+     "label": "49 a 72 meses",
+     "customers": 2239,
+     "churned": 213,
+     "rate": 9.5
+    }
+   ]
+  },
+  {
+   "name": "Internet",
+   "groups": [
+    {
+     "label": "Fibra óptica",
+     "customers": 3096,
+     "churned": 1297,
+     "rate": 41.9
+    },
+    {
+     "label": "DSL",
+     "customers": 2421,
+     "churned": 459,
+     "rate": 19.0
+    },
+    {
+     "label": "Sin internet",
+     "customers": 1526,
+     "churned": 113,
+     "rate": 7.4
+    }
+   ]
+  },
+  {
+   "name": "Pago",
+   "groups": [
+    {
+     "label": "Cheque electrónico",
+     "customers": 2365,
+     "churned": 1071,
+     "rate": 45.3
+    },
+    {
+     "label": "Cheque por correo",
+     "customers": 1612,
+     "churned": 308,
+     "rate": 19.1
+    },
+    {
+     "label": "Transferencia automática",
+     "customers": 1544,
+     "churned": 258,
+     "rate": 16.7
+    },
+    {
+     "label": "Tarjeta automática",
+     "customers": 1522,
+     "churned": 232,
+     "rate": 15.2
+    }
+   ]
+  },
+  {
+   "name": "Seguridad y soporte",
+   "groups": [
+    {
+     "label": "Ningún servicio",
+     "customers": 1267,
+     "churned": 718,
+     "rate": 56.7
+    },
+    {
+     "label": "1 servicio",
+     "customers": 1467,
+     "churned": 570,
+     "rate": 38.9
+    },
+    {
+     "label": "2 servicios",
+     "customers": 1372,
+     "churned": 326,
+     "rate": 23.8
+    },
+    {
+     "label": "3 servicios",
+     "customers": 941,
+     "churned": 117,
+     "rate": 12.4
+    },
+    {
+     "label": "4 servicios",
+     "customers": 470,
+     "churned": 25,
+     "rate": 5.3
+    }
+   ]
+  }
+ ],
+ "ladder": [
+  {
+   "label": "Todos los clientes",
+   "customers": 7043,
+   "churned": 1869,
+   "rate": 26.5
+  },
+  {
+   "label": "Contrato mes a mes",
+   "customers": 3875,
+   "churned": 1655,
+   "rate": 42.7
+  },
+  {
+   "label": "Además, fibra óptica",
+   "customers": 2128,
+   "churned": 1162,
+   "rate": 54.6
+  },
+  {
+   "label": "Además, en su primer año",
+   "customers": 916,
+   "churned": 643,
+   "rate": 70.2
+  }
+ ],
+ "segments": [
+  {
+   "id": 0,
+   "name": "Conexión consolidada",
+   "customers": 1966,
+   "churned": 233,
+   "rate": 11.9,
+   "share": 27.9,
+   "churn_share": 12.5,
+   "tenure": 63,
+   "charge": 90.65,
+   "monthly": 15,
+   "two_year": 49,
+   "fiber": 59,
+   "dsl": 41,
+   "no_internet": 0.0
+  },
+  {
+   "id": 1,
+   "name": "DSL por fidelizar",
+   "customers": 1618,
+   "churned": 429,
+   "rate": 26.5,
+   "share": 23.0,
+   "churn_share": 23.0,
+   "tenure": 14,
+   "charge": 50.95,
+   "monthly": 74,
+   "two_year": 5,
+   "fiber": 0,
+   "dsl": 100,
+   "no_internet": 0.0
+  },
+  {
+   "id": 2,
+   "name": "Fibra en riesgo",
+   "customers": 1931,
+   "churned": 1094,
+   "rate": 56.7,
+   "share": 27.4,
+   "churn_share": 58.5,
+   "tenure": 13,
+   "charge": 85.3,
+   "monthly": 96,
+   "two_year": 0,
+   "fiber": 100,
+   "dsl": 0,
+   "no_internet": 0.0
+  },
+  {
+   "id": 3,
+   "name": "Telefonía estable",
+   "customers": 1528,
+   "churned": 113,
+   "rate": 7.4,
+   "share": 21.7,
+   "churn_share": 6.0,
+   "tenure": 25,
+   "charge": 20.15,
+   "monthly": 34,
+   "two_year": 42,
+   "fiber": 0,
+   "dsl": 0,
+   "no_internet": 99.9
+  }
+ ],
+ "customers": "DFFAADFEGAGECEEFECECFADEADCGDEAFGCAGAGACAFACGGAFBGCFAEFEAFFAGGDCFCGGGGFGFCDGAFFFGGDACEADACGCDAGFGFAGAEBFCGGAAEGGCCEHCFAHAAGBCEEHBFCDFFECAAGEAACCCEFGCAGBEEHGBAGCAAEABAAACAACEGGBFAEGFAGFDFCFDCCECACAGCCFAGCDAAGGGDEBDAGGEAEGDFFAAAFBGDDCAFGEACFAGAFCECECADGGDADAGAEAFAAGCEFFFCGFBGCFCFFADGGAACGFGCFFGCAFBCAAAEADGCDGFEEACBEFACFFCAAADAGCCGFFAGGFAGAFCAGFEFCAEFBGBFEGEFGCCGGDFAAADCFCHCGEECFFFBEECACEFGGAADCGDACFFDADAEACACACCDGAEACFGFACFEAEDCDGFGGEEAAGFEEGCCDAEAEGACFAHCFAGAGCGEEGFCBFCCFCCACDAFFEBGGGEGGCCGGGCFCGCGCFAEAGEADAFAGGCAGGFCGGACCGDAFGAAGAFDEAFCCDAAAFGGFCHDAEFGAAAFAEDGFEAFGAAGHBAFEGAAEABGFFBGGAGGAAGCAGCAHGFHGCDAFBAAFEDBHACFGAGAFADAEDFGCFCDFEFAGBCCAEGCAFBEAACCADACEAACADDFAFACECCEFCAECFBAFCDAGFACEAAGGFGBDAGFAEGBAAEAFACEEFCECDFGFFCCCFADFFGACCCCEGFGECAEFGAEACGEADACGADCGACEDAFAFGGEDGGCAGFBGAGAFGBAADADBGAFGDGEGAEAAFEAAGGACCGACGFEAAFAGCAFGCCDCEFGDGACGFEBACGFAACEFDGCDFAAGAEAADCDCFFAGFAGFEGEGCAGADAACAAECFCGCFFFFFDCGECABFDGGGFBGAFFGCGGACAGAGGAACEAFAGACABGGCAAAFCAEAFGCCAAAGGCAAGFGDHAGGCAECEAAFAEAFFGEEDADCCFGGCGAEFCHCCCCGEEBCAGCBAFBFBFAEGGAFDCEGGAACFEFFGACGCACHAAFCCGDECFABEEFGFFGAEGAEECAFCGFGCGGFAAFFBEGCFEEFGAFACGFCGFGCGCCGGAFAECEFDAGGFDAGEECGAAGCHGCGFGGAAGGCEFEAGCAFGFEEGCDGAFAFCGAGACGAEBGGGECDAEAAGAEEAGAGGDGABFACEGABAFGCGCAAFAAADCGAHAEAAFGFCACFGGFCABBBGAGGFGAAFCCCAFCFACCBHAEGAFFGDFGAFAEAFAGGCFEEABGHHACCAAEBCEEAECGEGGAAFFEAEACDBABCACGGGFAGCCGGGCGAFGAGCFEFFCGGEEFAAAGCAAGEGDEBBCGFBFDGGCCEADDCCAEDCAGGCDFEACCAFGEADGCCGFCAGGFBFCCAGBCGFCCCCAEGACGDGAFEAAFFFEGABFAGCCCAAFFFBAEAACCCAGAGBAGGAAFAFDEFEGADGGAGCHGCADCAFFEGCAEDFGAGACGDCFEACFGDEGEFDFAFECDDCFGBGFFCADDAGAFGGFAGGEECGGCAAACAGGFECDBFBDDGAFCEAACCCDBECEECGEFGAFGFAFADGGGFFGAGCGGCACCACBGEFAAFEACAACCGFAGECDCECAGAEAFFCAAFEAACGGCAACEGAGCDHFEGCDDEGGFGFECCECAGCAEFAFDAGDAAACCGEEDFFHFFGCFAAAAGEGCCFABACEAFACCACGFCEAFEAGFDFGFFEDEDCDAGGEGCDAAEEEFGACEGCEEGAGGGCACAEAEEGGBCFEBFAGAACGGEBAAGEAGFDAECGEAHGFAFGCFGHGFEBABCACCCGFFGCCBGEGFDCDAACDHGGDFCCAFACAAFCEEFFACAEFAEBAEHFCEAAAGCCGCFCGEGDACFCGAAGCCAAACAAAGCFFEECGGFADGGACAFFBFFFEFFGCEGFADCGHFAAACFFBAEADFBBEFGGFEGFAGAAGGGEECGEGBGFCGFCAADGADAEFGCGGAAADEDAEFAFCHAFAAFDAFAADECAGFFDCFEGGEACDBAEGFAFGCGGEAAHCCDFGGFGDAACAGEAFEAGFGDGEFGGEHDGFCACFEECFGAGDGGEAGFCGAFEEFFAECGEGGFGAEEFFGGFHADFGCEACECGECAFCBFADFCCGFCAAGACAAGGCFGGCFFFGGAACAAGFFFFGACFCEGGGEEABEAFAEGCAGGGACCAGFFGAAFGCEEAGGFEAAACEGEGBAEFCACFFAGEGFCACFAAABAEGGCGAACCEGEEDAFCBDAEAGCAGCBGEAAGACCAGAAFGGBACDGAACBACGGCEAECAAFDAAAFGAAEEGCFGAFFEGAAFDFFGGGGAGGDEGAACEDAAGBAACAEEAGAAEAGCGECGAGCAACCGCAGGCDHACGECFGEGCGBEFAEHACAEDEGEAFGCBCFFACGFGCGDDFFEGAACGEDAFAGAFEECCFECAGCADFEGACCGGAAAFCEAACACCECFAAEGGFAGECECEGEFGGCGGFEFCGHCDBAFFBAGAFFEFFCDBAAAFCAECFCAEEFGCAADGGAGBAEGDAGFFAAEFAFACGGEDEAFCFCDGADCHBGEAAAFGCBECCGAFGCGCDEEDCDGDFAEGBDFGCCCFGADGGDAGEADDGAGACBAFEAGGFGFCCDGGAHDCAGCCACAAHEFGEDFACCAAAEDCFACAFCGECCGAACFEAAADECBGBCGADCFAAEEACCAAAAEEEGDCFAAAGAEGEGFDHAADCHCGGCEACDGFFFEAGAEEAGAFGGGGFCEEGCGECGFAGAFCCFAFCCDGCHAECACHCHGEEGCGCFDCAACGAGEAGAGEGCADAGFEAABDEAAFAAAGFAAFACGFEGECHFGGEAAEFHGEGEGHEFCAGCACGCBDBAFCFAAGAEFABCEGDGAACAADFFECCAFGFGEAECFBGDEAAGGAGGAGCEDFGDGCAAGDAGCACEFCADAFFGCAGGDADFAGFFFHAAAAAGFFAEHAGGDFCAFAAEECBADAEGCCCEEEFGGGFBFGGGECAGADAECGAAAFACFDAGAAAGECEACCGAAAAAEFFCAGAGCCFCGGCACCABGFACAGEFGCFHAEACEDAAGFFFGGAFDBHFEGECAAACGGCAAACACGFFAAFAAGCFGGEFEDGGCAGAAAFAAADEGGAGEAAECGEGGCHHAEAGFEACCCGFFHAGFEEEHEEADAEFACFGACACDACGAAFAGAFFEDGCCGGFFGAAHCGBCFFCDAFCFGGGGFCEEAFAAAABAAGGACCEGGCACFGAEAEDECAGDACGGCAFCAEAAADECGAEFCCEGADCDAECAGGACAEAAAGACECFAGEAGAAHGGFAFDCACCCFGEFEEAEEFCFEDGAAEFCGCEAEAGEDACEAGEDDFGFFACAEAFAGAACCAGEGAFGFABAEGGGEGAFFCACEAGFCDFEAFEEFGGADABCCCAAFEDGGDAGGAADFFFEGECGDAEGEGEGDCABGACHAFGAGHCGAFFCCFCFFCEEAGAGFDCGAAGFACHFAFAEFDCGBCFCABEDEGFAFACEDGFAAAEGAEAECAAAEAABEGGAFFGAAACAEBGAEAEFEEAFGEGAACGECAEDGGAGAFFCEAGAAEGGCAAFCGAFGGFACDEGEEFAGADAFFBAAACGGDFFDBGGAFECCGEGCGACAGCEHGECGCGDFFCGAAABEAAAAAACFEFFFAADCFFAGEFBCAFGDGEDGCAEACGEADAECGDEAGEAGAFCCDAAFCFCEADFGFGGEHDAAGCAGCDAEEECAEFCBAAGBGDCAGCGBFEGDFDCCFHEBCEAFFGFEGEAGAGAGCFACCFGGEAAFEGAABCGFCGAFGGGAGBCCDCAHAFCGAGAACCEEAAACCFEFFAGFAFEDEAFAFAGAAECGGCGGGDFGAEACFHDCAACEADDAGGFAAAECGCFACBBGBCCAAAEACGFAGGAAGCAAGEDEEDDEAECFCECFGFAAEAAAGDFECFGFBFGEDGFFEFAFFGBAAAAAFEGAACAECFGCAEGGAEFCAGACCGCEGCFCGCFEAGAGADFFAEAFFACCEBFFEFGDAGCEGACEAFFACDAAGABEAEHAADDFBFECDCECBABAAAAAECAGGGCDFGCGBGBGAGAEADGAACFFCFFADDDGGACAGAAFEGDFEFCHAAGCGGAEGDFCDGFAEGGEEFFCBEADAEEBGCCFBAGCAFGFAAFAAADADAEGGAGACAACADAFAABCCCCGCGGEFCACGDAFAACGCFCDAACGGGFDFCFACCCGCGGAABAAFFABFGEFGAFAAFBAAGDCGCEGGCDCBEBACACGEAGGGDCCAGAFHDFECGECBEGEGCCFFFGAFBDAGEFGDGAEFCECCEGFFAGFCECCAGAGADAAACFCDECGCAEFCCCGAGAAEEECHAFDGEGAFACFFGDFCCCABDABDACAEAFEFCEAABFEBACGCGGFHGCDGEGAFCAGACAGGCCCGFGACAFFEAAAFFGCEHAGCGFACDFCAGFFHCFGFCEAAAFCAFCGCEGEEDDCHGFEAAGCFAEAFFADGGFFAACAAGFCAACCDDEDGCGDDGFGFFGGAFCAEAAGCDDFGGAACAAAACCGCFGAFAGEGFGCAFFCCFAEFEFAFCFCFAFFGEFFCCFAFEACACGCGCAEGGFCGCFGAEFACFAFEAGFBAGACGDFGCACHECEACFGDGHACFFBAEEGFCGGCAAAGAGBGAGCEFAAECCGCAAFHGGCDGCADAEEGAEFBABBEAGAGDAADAHFAAACGEFGFCFECFGGADGFAFFGEFFGDABCGGACAACFGGGFHGGCBAFFACAEEEFAECGFCCACCAFFGCEAGCAFAACAGGCGCGGFEFGEAGFEHCGCHACFAAFCBAAAGGGCFAGCAGBCCFGADBECAAAAGBAAAGFAHFGACFAFFBFGDAHGCBFGGFFDBGDGFAAEGGGAEEAEGEFADEHGCECGFFCCCFAECDGFFEEGGGBAGACHAFEAFAGFGCCFDEECGGAAECCAGAACCECECCCCCGEGAAGCEGABEBCFACCEGGGDGCCCAFGEAGAFGGFGCEFGAAEAAEEEEGCDAFFGFACDGGFGCAGGEGHAHGCADFAAGEGEHFFACGCGBGGAEACCFCCCFCCFCDAFFFAAGAGFEFAAAAFCCBGGGCAFGACEFCEEACDDGEFACDDFFAEBGAAAAFFGGCGEFAAEGAAFCAGGCBFAACGFCFCAEAAEDCFCGCCAGGCGDAGAGDAGACGADFDGEABGGEFCCGAGEBCAEGCFAGFCFAAFCAACGFCFEAFGAGAAGFCDFCCBABAEGHGGGFACEAGCACACFAEAFCGAAAGGAFDGAAABCEFDAEEFAGFCACCGCCCGFAFABEGGAEEAEDACFFFAHCFCGAGAFAAFFECFGAAGEADCCBBEDAGAEGACDDGFHBCAABAAFAGCGFEAACDABCDAEFGCAEGGECGEACAAFHABAGFAGAFFDBACAEGAAAGEAGDAECGGDCGGFACEFFCAAFGAGEGEGCGADCACCHACGFGFGGAAGACDHCAAFGFECEEAACGAEEAEFAGHGGAAFAAGEEFAFAAGCCAAAFGCFACAAAADAGDGCCADBCGFGFAEAGAAEGDGGGGFGBGACDCFCGEAFFGAAAAAAEAFFEBAEAGGEEGCCCAAFCEACDGCAAGEACACBEHAEDAGFCEBGCCCCAAECAAAGGGCCAFCBAFAFECDECCAAGGFGAAGFFECACCFEGFEAFDECEAGCGCFCGAAEEGGBGGACAECAFCEFAEBGFADGFFCADGGCAFEEFDACCADHDFGAGGAGAFFECEFCFFGCFBDGAFGADEFAACAACFBACAGEGGAEDGFCCEGBFHGBCGCGAAGGGCGFCECCFCAAAAGFDEFGFDAACGCGEEAAAEGAGADCGFGAACCCHCCFDCFFBAFGBHDGACFCFGEFAFEAABEDCFAECGHFFBCEAAGAGFFCFEECAHGCDGFFCAFGGGHEAAFAADFAGCAAEAACGBFEEDAFAAEGAAAABDAECFACBGGGADAAFGCGACCGDCFCAGGAAAEGGCEEBGHGBEGAFGFAAGBEBEGCEDAAABAFCGFEFFCGACCDAEACAECFDAAAGGGCCEEGFGCAFFEACFFFEDCFFAGCFGEFFEAGGEAACCAAGAHFGCDCGFFFCEEGECCEACFFHFCAFAAFACGAAAEACFEECCAFAACGGCGGCEAAGDAEAAGADCCAAACHGFCAGFBCGAAEAFACGFFGAGACFFFAGAGAGGDGAACFGACABCEFGGDCCCCAFCGEFEGDGGADCCACGAGAGFFAGDFAFEACGEAAAFFECDCEHFAAGFCEGGAHAFADCCEAGGFDFDAFEFCGAEFAGHGCGCCHABCGFFFCBEEGGGAAEHGACFEEACGACADGGDFDAAFACFDFCGCGEEAADGGFGDECCFAFAGGAFGGFCFAEFGCBGEAFEAAGAAAFCACFGFGHGECGAAAAGFCCGAFAFAFCEAGCACGCFGDFFGGAEGFEGGAGCEFCACCDGFBAECGAEAGCCDGHFFCCFEAGAFCFAEDBGGFGCAGBAGCGFGFGGGGGFFGAECFCECAECDGCBDAGAFFHEEGAABFAAAGGECAGECEFEEGAAFFCEFFCCDCFCGCABAGADGGFGGGECAGFACBAEAAACGAFFADGCFGAACGCADEDEGFCAEFEDFCDGAECFFFDAGGEFAFFCBCGACCCCFCBBCDAADFGDEEDAAGGDAGCFFEGGFECACAAFFAGEAAEGAAAAFACGCAGGGCDAAACCGEGDEGAAGFGACCGAACEAADAACFGGGEGCEGFCGAGGGAEBCGAAECGFFFAACDFGDGEDCABFCCGFGGCGAFAFAEAFDEGGEGCCEFDACAFAEGCGAEGFAAEFAACADEAEGGGFAECFAAEADGHCGCABAABGFGCFADAFACEFAACCEAFGAAEEGEFEGCCG",
+ "k_values": [
+  {
+   "k": 2,
+   "algorithm": "K-Means",
+   "silhouette": 0.319,
+   "min_pct": 46.0
+  },
+  {
+   "k": 2,
+   "algorithm": "Gaussian Mixture",
+   "silhouette": 0.284,
+   "min_pct": 45.0
+  },
+  {
+   "k": 3,
+   "algorithm": "K-Means",
+   "silhouette": 0.356,
+   "min_pct": 24.2
+  },
+  {
+   "k": 3,
+   "algorithm": "Gaussian Mixture",
+   "silhouette": 0.341,
+   "min_pct": 21.7
+  },
+  {
+   "k": 4,
+   "algorithm": "K-Means",
+   "silhouette": 0.396,
+   "min_pct": 21.7
+  },
+  {
+   "k": 4,
+   "algorithm": "Gaussian Mixture",
+   "silhouette": 0.369,
+   "min_pct": 14.2
+  },
+  {
+   "k": 5,
+   "algorithm": "K-Means",
+   "silhouette": 0.42,
+   "min_pct": 14.6
+  },
+  {
+   "k": 5,
+   "algorithm": "Gaussian Mixture",
+   "silhouette": 0.393,
+   "min_pct": 13.7
+  },
+  {
+   "k": 6,
+   "algorithm": "K-Means",
+   "silhouette": 0.454,
+   "min_pct": 9.2
+  },
+  {
+   "k": 6,
+   "algorithm": "Gaussian Mixture",
+   "silhouette": 0.416,
+   "min_pct": 7.4
+  },
+  {
+   "k": 7,
+   "algorithm": "K-Means",
+   "silhouette": 0.466,
+   "min_pct": 8.3
+  },
+  {
+   "k": 7,
+   "algorithm": "Gaussian Mixture",
+   "silhouette": 0.388,
+   "min_pct": 9.1
+  },
+  {
+   "k": 8,
+   "algorithm": "K-Means",
+   "silhouette": 0.461,
+   "min_pct": 8.3
+  },
+  {
+   "k": 8,
+   "algorithm": "Gaussian Mixture",
+   "silhouette": 0.442,
+   "min_pct": 5.2
+  }
+ ],
+ "splits": [
+  {
+   "split": 42,
+   "model": "Regresión logística",
+   "f1": 0.6201,
+   "recall": 0.7353
+  },
+  {
+   "split": 42,
+   "model": "Random Forest",
+   "f1": 0.6164,
+   "recall": 0.754
+  },
+  {
+   "split": 43,
+   "model": "Regresión logística",
+   "f1": 0.6494,
+   "recall": 0.7353
+  },
+  {
+   "split": 43,
+   "model": "Random Forest",
+   "f1": 0.6502,
+   "recall": 0.8075
+  },
+  {
+   "split": 44,
+   "model": "Regresión logística",
+   "f1": 0.6525,
+   "recall": 0.7406
+  },
+  {
+   "split": 44,
+   "model": "Random Forest",
+   "f1": 0.6389,
+   "recall": 0.8209
+  },
+  {
+   "split": 45,
+   "model": "Regresión logística",
+   "f1": 0.6193,
+   "recall": 0.746
+  },
+  {
+   "split": 45,
+   "model": "Random Forest",
+   "f1": 0.6002,
+   "recall": 0.7326
+  },
+  {
+   "split": 46,
+   "model": "Regresión logística",
+   "f1": 0.6216,
+   "recall": 0.738
+  },
+  {
+   "split": 46,
+   "model": "Random Forest",
+   "f1": 0.6227,
+   "recall": 0.7701
+  }
+ ],
+ "means": {
+  "Random Forest": {
+   "f1_yes": 0.626,
+   "recall_yes": 0.777,
+   "precision_yes": 0.524
+  },
+  "Regresión logística": {
+   "f1_yes": 0.633,
+   "recall_yes": 0.739,
+   "precision_yes": 0.553
+  }
+ },
+ "holdout": {
+  "tn": 778,
+  "fp": 257,
+  "fn": 99,
+  "tp": 275,
+  "threshold": 0.325,
+  "recall": 0.7352941176470589,
+  "precision": 0.5169172932330827,
+  "f1": 0.6070640176600441
+ },
+ "thresholds": [
+  {
+   "t": 0.05,
+   "tp": 1827,
+   "fp": 3384,
+   "fn": 42,
+   "tn": 1790
+  },
+  {
+   "t": 0.075,
+   "tp": 1798,
+   "fp": 2988,
+   "fn": 71,
+   "tn": 2186
+  },
+  {
+   "t": 0.1,
+   "tp": 1765,
+   "fp": 2679,
+   "fn": 104,
+   "tn": 2495
+  },
+  {
+   "t": 0.125,
+   "tp": 1738,
+   "fp": 2427,
+   "fn": 131,
+   "tn": 2747
+  },
+  {
+   "t": 0.15,
+   "tp": 1705,
+   "fp": 2205,
+   "fn": 164,
+   "tn": 2969
+  },
+  {
+   "t": 0.175,
+   "tp": 1653,
+   "fp": 1975,
+   "fn": 216,
+   "tn": 3199
+  },
+  {
+   "t": 0.2,
+   "tp": 1605,
+   "fp": 1789,
+   "fn": 264,
+   "tn": 3385
+  },
+  {
+   "t": 0.225,
+   "tp": 1554,
+   "fp": 1614,
+   "fn": 315,
+   "tn": 3560
+  },
+  {
+   "t": 0.25,
+   "tp": 1508,
+   "fp": 1480,
+   "fn": 361,
+   "tn": 3694
+  },
+  {
+   "t": 0.275,
+   "tp": 1457,
+   "fp": 1354,
+   "fn": 412,
+   "tn": 3820
+  },
+  {
+   "t": 0.3,
+   "tp": 1413,
+   "fp": 1221,
+   "fn": 456,
+   "tn": 3953
+  },
+  {
+   "t": 0.325,
+   "tp": 1370,
+   "fp": 1104,
+   "fn": 499,
+   "tn": 4070
+  },
+  {
+   "t": 0.35,
+   "tp": 1311,
+   "fp": 1003,
+   "fn": 558,
+   "tn": 4171
+  },
+  {
+   "t": 0.375,
+   "tp": 1258,
+   "fp": 908,
+   "fn": 611,
+   "tn": 4266
+  },
+  {
+   "t": 0.4,
+   "tp": 1198,
+   "fp": 821,
+   "fn": 671,
+   "tn": 4353
+  },
+  {
+   "t": 0.425,
+   "tp": 1151,
+   "fp": 734,
+   "fn": 718,
+   "tn": 4440
+  },
+  {
+   "t": 0.45,
+   "tp": 1105,
+   "fp": 663,
+   "fn": 764,
+   "tn": 4511
+  },
+  {
+   "t": 0.475,
+   "tp": 1061,
+   "fp": 594,
+   "fn": 808,
+   "tn": 4580
+  },
+  {
+   "t": 0.5,
+   "tp": 1009,
+   "fp": 527,
+   "fn": 860,
+   "tn": 4647
+  },
+  {
+   "t": 0.525,
+   "tp": 937,
+   "fp": 472,
+   "fn": 932,
+   "tn": 4702
+  },
+  {
+   "t": 0.55,
+   "tp": 865,
+   "fp": 417,
+   "fn": 1004,
+   "tn": 4757
+  },
+  {
+   "t": 0.575,
+   "tp": 791,
+   "fp": 360,
+   "fn": 1078,
+   "tn": 4814
+  },
+  {
+   "t": 0.6,
+   "tp": 704,
+   "fp": 309,
+   "fn": 1165,
+   "tn": 4865
+  },
+  {
+   "t": 0.625,
+   "tp": 632,
+   "fp": 248,
+   "fn": 1237,
+   "tn": 4926
+  },
+  {
+   "t": 0.65,
+   "tp": 530,
+   "fp": 203,
+   "fn": 1339,
+   "tn": 4971
+  },
+  {
+   "t": 0.675,
+   "tp": 456,
+   "fp": 157,
+   "fn": 1413,
+   "tn": 5017
+  },
+  {
+   "t": 0.7,
+   "tp": 371,
+   "fp": 113,
+   "fn": 1498,
+   "tn": 5061
+  },
+  {
+   "t": 0.725,
+   "tp": 268,
+   "fp": 71,
+   "fn": 1601,
+   "tn": 5103
+  },
+  {
+   "t": 0.75,
+   "tp": 198,
+   "fp": 45,
+   "fn": 1671,
+   "tn": 5129
+  },
+  {
+   "t": 0.775,
+   "tp": 113,
+   "fp": 31,
+   "fn": 1756,
+   "tn": 5143
+  },
+  {
+   "t": 0.8,
+   "tp": 49,
+   "fp": 9,
+   "fn": 1820,
+   "tn": 5165
+  },
+  {
+   "t": 0.825,
+   "tp": 22,
+   "fp": 5,
+   "fn": 1847,
+   "tn": 5169
+  },
+  {
+   "t": 0.85,
+   "tp": 8,
+   "fp": 1,
+   "fn": 1861,
+   "tn": 5173
+  },
+  {
+   "t": 0.875,
+   "tp": 0,
+   "fp": 0,
+   "fn": 1869,
+   "tn": 5174
+  },
+  {
+   "t": 0.9,
+   "tp": 0,
+   "fp": 0,
+   "fn": 1869,
+   "tn": 5174
+  }
+ ],
+ "histogram": [
+  {
+   "stay": 1075,
+   "churn": 18
+  },
+  {
+   "stay": 715,
+   "churn": 24
+  },
+  {
+   "stay": 396,
+   "churn": 29
+  },
+  {
+   "stay": 309,
+   "churn": 33
+  },
+  {
+   "stay": 252,
+   "churn": 27
+  },
+  {
+   "stay": 222,
+   "churn": 33
+  },
+  {
+   "stay": 230,
+   "churn": 52
+  },
+  {
+   "stay": 186,
+   "churn": 48
+  },
+  {
+   "stay": 175,
+   "churn": 51
+  },
+  {
+   "stay": 134,
+   "churn": 46
+  },
+  {
+   "stay": 126,
+   "churn": 51
+  },
+  {
+   "stay": 133,
+   "churn": 44
+  },
+  {
+   "stay": 117,
+   "churn": 43
+  },
+  {
+   "stay": 101,
+   "churn": 59
+  },
+  {
+   "stay": 95,
+   "churn": 53
+  },
+  {
+   "stay": 87,
+   "churn": 60
+  },
+  {
+   "stay": 87,
+   "churn": 47
+  },
+  {
+   "stay": 71,
+   "churn": 46
+  },
+  {
+   "stay": 69,
+   "churn": 44
+  },
+  {
+   "stay": 67,
+   "churn": 52
+  },
+  {
+   "stay": 55,
+   "churn": 72
+  },
+  {
+   "stay": 55,
+   "churn": 72
+  },
+  {
+   "stay": 57,
+   "churn": 74
+  },
+  {
+   "stay": 51,
+   "churn": 87
+  },
+  {
+   "stay": 61,
+   "churn": 72
+  },
+  {
+   "stay": 45,
+   "churn": 102
+  },
+  {
+   "stay": 46,
+   "churn": 74
+  },
+  {
+   "stay": 44,
+   "churn": 85
+  },
+  {
+   "stay": 42,
+   "churn": 103
+  },
+  {
+   "stay": 26,
+   "churn": 70
+  },
+  {
+   "stay": 14,
+   "churn": 85
+  },
+  {
+   "stay": 22,
+   "churn": 64
+  },
+  {
+   "stay": 4,
+   "churn": 27
+  },
+  {
+   "stay": 4,
+   "churn": 14
+  },
+  {
+   "stay": 1,
+   "churn": 8
+  },
+  {
+   "stay": 0,
+   "churn": 0
+  },
+  {
+   "stay": 0,
+   "churn": 0
+  },
+  {
+   "stay": 0,
+   "churn": 0
+  },
+  {
+   "stay": 0,
+   "churn": 0
+  },
+  {
+   "stay": 0,
+   "churn": 0
+  }
+ ]
+}

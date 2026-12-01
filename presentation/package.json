@@ -1,0 +1,19 @@
+{
+  "name": "customer-churn-presentation",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "slidev --open",
+    "build": "slidev build",
+    "export": "slidev export"
+  },
+  "dependencies": {
+    "@slidev/cli": "^51.0.0",
+    "@slidev/theme-default": "latest",
+    "vue": "^3.5.13"
+  },
+  "overrides": {
+    "floating-vue": "5.2.2"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.slidev/
+slides-export.pdf
+
+# El guion de cada persona: se comparte aparte, no en el repo
+guion.md
